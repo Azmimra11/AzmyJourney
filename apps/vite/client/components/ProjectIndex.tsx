@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { layoutClass, projectCategories, type Project } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
+import { PROJECT_ROW_GRID, ProjectRowCells } from "./ProjectRow"
 import { usePublicDoc } from "../content/cmsStore"
 import { Media } from "./Media"
 import { Reveal } from "./Reveal"
@@ -39,11 +40,11 @@ export function ProjectIndex() {
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
-      <div className="grid grid-cols-2 items-baseline gap-ds-lg border-b border-foreground pb-ds-md md:grid-cols-4" data-oid="c774cd34f2">
-        <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="343febc27e">
+      <div className="flex flex-wrap items-baseline justify-between gap-ds-md border-b border-foreground pb-ds-md md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.6fr)_40px] md:gap-x-ds-lg lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,0.65fr)_40px]" data-oid="c774cd34f2">
+        <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em] md:col-start-1 md:row-start-1" data-oid="343febc27e">
           Projects <span className="text-muted-foreground" data-oid="f8fe99b1e4" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text">({count})</span>
         </h2>
-        <div className="flex items-baseline justify-end gap-ds-md md:justify-start" role="group" aria-label="Project view" data-oid="cebe5e18be">
+        <div className="flex items-baseline justify-end gap-ds-md md:col-start-1 md:row-start-1 md:justify-self-end md:pr-ds-lg" role="group" aria-label="Project view" data-oid="cebe5e18be">
           <button
             type="button"
             aria-pressed={view === "images"}
@@ -206,11 +207,8 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
             </div>
           ))}
         </Link>
-        <div className="grid grid-cols-[auto_1fr_auto] items-baseline gap-ds-md border-b border-foreground px-ds-md py-ds-sm md:grid-cols-4 md:gap-ds-lg md:px-[20px]" data-oid="fb9dc5695b">
-          <span className="text-label uppercase text-muted-foreground" data-oid="d087e6f001">{`{${numbers.get(current.id) ?? String(active + 1).padStart(2, "0")}}`}</span>
-          <span className="truncate text-[16px] font-semibold tracking-[-0.02em]" data-oid="3c7e207ba5">{current.title}</span>
-          <span className="hidden text-label uppercase text-muted-foreground md:block" data-oid="c691ae19dc">{current.category}</span>
-          <span className="text-label uppercase text-muted-foreground" data-oid="2cea24baeb">{current.year}</span>
+        <div className={`border-b border-foreground px-ds-md py-ds-sm md:px-[20px] ${PROJECT_ROW_GRID}`} data-oid="a516619ff3" data-oid-classname-dynamic="true">
+          <ProjectRowCells project={current} number={numbers.get(current.id) ?? String(active + 1).padStart(2, "0")} titleClassName="text-[16px] font-semibold tracking-[-0.02em]" />
         </div>
       </div>
 
@@ -242,14 +240,13 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
                   setActive(index)
                 }
               }}
-              className="group grid grid-cols-2 items-baseline gap-ds-lg border-b border-border py-ds-md text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground md:grid-cols-4 md:py-ds-lg" data-oid="c03495ef74" data-oid-shared="true"
+              className={`group border-b border-border py-ds-md text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground md:py-ds-lg ${PROJECT_ROW_GRID}`} data-oid="b696be8a7e" data-oid-shared="true" data-oid-classname-dynamic="true"
             >
-              <span className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="de454a9e17" data-oid-shared="true">{project.client || `{${numbers.get(project.id) ?? ""}}`}</span>
-              <span className="text-right text-[22px] font-medium tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[8px] md:text-left md:text-[32px]" data-oid="a92b3123dc" data-oid-shared="true">
-                {project.title}
-              </span>
-              <span className="hidden text-label uppercase text-muted-foreground md:block" data-oid="ea98087a24" data-oid-shared="true">{project.category}</span>
-              <span className="hidden text-label uppercase text-muted-foreground md:block" data-oid="4cb788798f" data-oid-shared="true">{project.year}</span>
+              <ProjectRowCells
+                project={project}
+                number={numbers.get(project.id) ?? String(index + 1).padStart(2, "0")}
+                titleClassName="text-[22px] font-medium leading-[1.2] tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[8px] md:text-[32px]"
+              />
             </Link>
           </li>
         ))}
