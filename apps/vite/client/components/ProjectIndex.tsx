@@ -39,8 +39,8 @@ export function ProjectIndex() {
   )
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
-      <div className="flex flex-wrap items-baseline justify-between gap-ds-md border-b border-foreground pb-ds-md md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.6fr)_40px] md:gap-x-ds-lg lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,0.65fr)_40px]" data-oid="c774cd34f2">
+    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] pt-ds-2xl md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
+      <div className="flex flex-wrap items-baseline justify-between gap-ds-md mx-ds-md border-b border-foreground pb-ds-md md:mx-[20px] md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.6fr)_40px] md:gap-x-ds-lg lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,0.65fr)_40px]" data-oid="c774cd34f2">
         <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em] md:col-start-1 md:row-start-1" data-oid="343febc27e">
           Projects <span className="text-muted-foreground" data-oid="f8fe99b1e4" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text">({count})</span>
         </h2>
@@ -66,7 +66,7 @@ export function ProjectIndex() {
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="52a76f9edd">Year</p>
       </div>
 
-      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs border-b border-border py-ds-sm" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:0324863ad087">
+      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs mx-ds-md border-b border-border py-ds-sm md:mx-[20px]" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:0324863ad087">
         <button
           type="button"
           aria-pressed={activeFilter === "All"}
@@ -189,7 +189,7 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
 
   return (
     <div className="relative" data-oid="a86eee86e8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-      <div ref={stageRef} className="sticky top-[56px] z-20 -mx-ds-md bg-background pt-ds-sm md:top-[66px] md:-mx-[20px]" data-oid="0d59b1c63f">
+      <div ref={stageRef} className="sticky top-[56px] z-20 bg-background pt-ds-sm md:top-[66px]" data-oid="0d59b1c63f">
         <Link
           to={`/projects/${current.slug}`}
           data-cursor="View project"
@@ -213,6 +213,7 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
       </div>
 
       <ul
+        className="px-ds-md md:px-[20px]"
         ref={listRef}
         onPointerLeave={() => {
           hovering.current = false

@@ -12,7 +12,7 @@ export function GlobalContactSection({ headingLevel = "h2" }: {headingLevel?: "h
   const { contact, profile } = usePublicDoc();
   const socials = contact.socials.filter((s) => s.visible && s.url.trim());
   return (
-    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="be4cb62ce8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:b88531635c94|element:div">
+    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="be4cb62ce8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:3eac6b041135|element:div">
       <div className="grid grid-cols-1 gap-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:gap-ds-lg" data-oid="bb7a0bc186" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         <p className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="49e0224d6f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Contact</p>
         <Reveal className="md:col-span-3">
@@ -34,8 +34,8 @@ export function GlobalContactSection({ headingLevel = "h2" }: {headingLevel?: "h
         </Reveal> :
       null}
 
-      <div className="mt-ds-2xl grid grid-cols-2 gap-ds-lg border-t border-foreground pt-ds-md md:grid-cols-4" data-oid="ec1cdd8470" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:22577eeba6e3">
-        <div data-oid="58effac57a" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:h3|element:p|expression:1fab7c77ac61">
+      <div className="mt-ds-2xl grid grid-cols-2 gap-ds-lg border-t border-foreground pt-ds-md md:grid-cols-4" data-oid="ec1cdd8470" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:34a29cc1c647">
+        <div data-oid="58effac57a" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:h3|element:p|expression:08e52fe49a15">
           <h3 className="text-label uppercase text-muted-foreground" data-oid="6858c45007" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Location</h3>
           <p className="mt-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="8ac70d2cf3" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{profile.location}</p>
           {contact.timezone ? <p className="text-[16px] font-medium tracking-[-0.01em] text-muted-foreground" data-oid="4fccee7b29" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{contact.timezone}</p> : null}
