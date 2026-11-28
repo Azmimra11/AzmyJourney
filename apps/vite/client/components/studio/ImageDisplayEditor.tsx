@@ -104,7 +104,7 @@ export function ImageDisplayEditor({ title = "Image display & motion settings", 
       title={title}
       aside={<p className="text-caption text-muted-foreground" data-oid="7a6b42d002" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">{description ?? "How this image appears on the public site. Settings belong to this image only."}</p>}
     >
-      <div className="flex flex-wrap items-center justify-between gap-ds-sm border border-border p-ds-md" data-oid="720c3138c8" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|expression:ce29a0687cb0">
+      <div className="flex flex-wrap items-center justify-between gap-ds-sm border border-border p-ds-md" data-oid="720c3138c8" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|expression:fd84b991234d">
         <p className="text-[14px] font-semibold tracking-[-0.01em]" data-oid="de92a71765" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
           {custom ? "Custom display settings are active for this image." : "Using the site's default reveal animation."}
         </p>
@@ -120,7 +120,7 @@ export function ImageDisplayEditor({ title = "Image display & motion settings", 
         )}
       </div>
 
-      <fieldset disabled={!custom} className="flex flex-col gap-ds-lg disabled:pointer-events-none disabled:opacity-40" data-oid="7ef2db879c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:2a90fd55f497">
+      <fieldset disabled={!custom} className="flex flex-col gap-ds-lg disabled:pointer-events-none disabled:opacity-40" data-oid="7ef2db879c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:e79b1c66ee68">
         {/* Display mode */}
         <div className="flex flex-col gap-ds-sm" data-oid="59d6582595" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
           <p className="ds-field-label" data-oid="dcda4ad8a9" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Display mode</p>
@@ -193,7 +193,7 @@ export function ImageDisplayEditor({ title = "Image display & motion settings", 
                 e.preventDefault()
               }}
               className="relative w-full cursor-crosshair touch-none select-none overflow-hidden border border-border bg-muted"
-              style={{ aspectRatio: mediaRatio }} data-oid="c26c061726" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:25e7fead97a6|element:span" data-oid-style-dynamic="aspectRatio"
+              style={{ aspectRatio: mediaRatio }} data-oid="c26c061726" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:6b27d5c73084|element:span" data-oid-style-dynamic="aspectRatio"
             >
               {thumbSrc && media.type === "image" ? <img src={thumbSrc} alt="" draggable={false} className="pointer-events-none h-full w-full object-contain" data-oid="720e931a88" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" /> : null}
               <span
@@ -210,7 +210,7 @@ export function ImageDisplayEditor({ title = "Image display & motion settings", 
           <div className="flex flex-col gap-ds-md border-t border-border pt-ds-md" data-oid="ca28e1a008" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
             <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="5f89571ff4" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
               <p className="ds-field-label" data-oid="a703c042bc" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Motion settings</p>
-              <div role="group" aria-label="Motion presets" className="flex flex-wrap gap-ds-xs" data-oid="fd6f5fbffa" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|element:button|element:button|expression:d7d2cc403824">
+              <div role="group" aria-label="Motion presets" className="flex flex-wrap gap-ds-xs" data-oid="fd6f5fbffa" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|element:button|element:button|expression:8b8e4a6459f9">
                 <button type="button" aria-pressed={d.motion.preset === "very-subtle"} onClick={() => applyPreset("very-subtle")} className="border border-border px-ds-sm py-ds-xs text-[13px] font-semibold tracking-[-0.01em] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="7d164091b8" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
                   Very subtle
                 </button>

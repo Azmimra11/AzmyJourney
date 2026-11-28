@@ -55,14 +55,6 @@ export function ProjectIndex() {
           >
             Images
           </button>
-          <button
-            type="button"
-            aria-pressed={view === "list"}
-            onClick={() => setView("list")}
-            className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground underline-offset-[5px] transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="452f0454d3"
-          >
-            List
-          </button>
         </div>
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="73c6529ea1">Category</p>
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="199f687d54">Year</p>
