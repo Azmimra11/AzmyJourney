@@ -50,7 +50,7 @@ export function Hero() {
           <h2 className="text-label uppercase text-muted-foreground" data-oid="8646a13462">Based in</h2>
           <p className="mt-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="ee02342fe4">{profile.location}</p>
         </motion.div>
-        <motion.div variants={riseChild} data-oid="8b4ae92629" data-oid-text-editable="false" data-oid-text-source="element:h2|element:p|expression:61dbd62ea31a">
+        <motion.div variants={riseChild} data-oid="8b4ae92629" data-oid-text-editable="false" data-oid-text-source="element:h2|element:p|expression:99ebc4f4b4f8">
           <h2 className="text-label uppercase text-muted-foreground" data-oid="78bbdbf8c7">Status</h2>
           <p className="mt-ds-sm flex items-center gap-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="05f14f209f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:6e93f70ff90b">
             <span data-available={available} className="h-[8px] w-[8px] rounded-full bg-muted-foreground data-[available=true]:bg-success" aria-hidden="true" data-oid="d14ca3d7a6" />

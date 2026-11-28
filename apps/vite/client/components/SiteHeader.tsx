@@ -93,11 +93,11 @@ export function SiteHeader() {
           {settings.logoText}
         </Link>
         {middle.map((item) => renderItem(item))}
-        <div className="flex items-baseline justify-between gap-ds-md" data-oid="0529345bcb" data-oid-text-editable="false" data-oid-text-source="expression:ce21a0c19ad8|expression:97a9d670c6ae">
+        <div className="flex items-baseline justify-between gap-ds-md" data-oid="0529345bcb" data-oid-text-editable="false" data-oid-text-source="expression:bdb5038106e9|expression:4b551a2bc25f">
           {last ? renderItem(last) : <span data-oid="99624c5953" />}
           {settings.availability.label ?
           <p className="hidden items-center gap-ds-sm text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground lg:flex" data-oid="7848021e25" data-oid-text-editable="false" data-oid-text-source="element:span|expression:6e93f70ff90b">
-              <span className="relative flex h-[8px] w-[8px]" aria-hidden="true" data-oid="7bbf18c38a" data-oid-text-editable="false" data-oid-text-source="expression:f93caebc0c6b|element:span">
+              <span className="relative flex h-[8px] w-[8px]" aria-hidden="true" data-oid="7bbf18c38a" data-oid-text-editable="false" data-oid-text-source="expression:3840a5b849de|element:span">
                 {available ? <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" data-oid="0bea6f9224" /> : null}
                 <span data-available={available} className="relative h-[8px] w-[8px] rounded-full bg-muted-foreground data-[available=true]:bg-success" data-oid="fa4aec53c2" />
               </span>

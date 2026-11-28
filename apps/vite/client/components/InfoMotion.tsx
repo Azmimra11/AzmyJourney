@@ -83,7 +83,7 @@ export function ExperienceList({ items }: { items: ExperienceItem[] }) {
   return (
     <ol ref={ref} className="md:col-span-3" data-oid="240768a422" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       {items.map((item, index) => (
-        <li key={`${item.position}-${index}`} data-row="" className="relative grid grid-cols-[40px_1fr] gap-x-ds-md gap-y-ds-xs py-ds-md md:grid-cols-[56px_1.3fr_1fr_auto] md:items-baseline md:gap-x-ds-lg md:py-ds-lg" data-oid="436c719fd2" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|element:span|element:h3|element:p|element:p|expression:5a28a20b600a">
+        <li key={`${item.position}-${index}`} data-row="" className="relative grid grid-cols-[40px_1fr] gap-x-ds-md gap-y-ds-xs py-ds-md md:grid-cols-[56px_1.3fr_1fr_auto] md:items-baseline md:gap-x-ds-lg md:py-ds-lg" data-oid="436c719fd2" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|element:span|element:h3|element:p|element:p|expression:8540277759c8">
           <span data-line="" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left bg-border" data-oid="3b0c1174c1" data-oid-shared="true" data-oid-instance-targetable="true" />
           <span className="text-label uppercase text-muted-foreground" data-oid="3d7f423b96" data-oid-shared="true" data-oid-instance-targetable="true">{`{${pad(index)}}`}</span>
           <h3 className="text-[20px] font-medium leading-[1.15] tracking-[-0.03em] md:text-[28px]" data-oid="f373829f81" data-oid-shared="true" data-oid-instance-targetable="true">{item.position}</h3>
@@ -126,10 +126,10 @@ export function SkillsList({ skills }: { skills: SkillItem[] }) {
   return (
     <ul ref={ref} className="border-t border-foreground" data-oid="ee890dfcbd" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       {skills.map((skill, index) => (
-        <li key={`${skill.name}-${index}`} className={`border-b border-border py-ds-sm ${SKILL_OFFSETS[index % SKILL_OFFSETS.length]}`} data-oid="6376992d05" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:16b9e7886b3b">
+        <li key={`${skill.name}-${index}`} className={`border-b border-border py-ds-sm ${SKILL_OFFSETS[index % SKILL_OFFSETS.length]}`} data-oid="6376992d05" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:dbf970b81958">
           <div data-skill="" className="flex items-start gap-ds-sm" data-oid="7811a76e9d" data-oid-shared="true" data-oid-instance-targetable="true">
             <span className="text-[44px] font-semibold leading-[0.95] tracking-[-0.055em] md:text-[80px] xl:text-[128px]" data-oid="c7e093abc4" data-oid-shared="true" data-oid-instance-targetable="true">{skill.name}</span>
-            <span className="flex flex-col gap-ds-xs pt-ds-xs" data-oid="2c2018efa9" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:197011b253be">
+            <span className="flex flex-col gap-ds-xs pt-ds-xs" data-oid="2c2018efa9" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:229f0da8bc62">
               <span className="text-label uppercase text-muted-foreground" data-oid="7b09309b22" data-oid-shared="true" data-oid-instance-targetable="true">{`{${pad(index)}}`}</span>
               {skill.group ? <span className="hidden text-caption uppercase text-muted-foreground md:inline" data-oid="61352c3a7c" data-oid-shared="true">{skill.group}</span> : null}
             </span>

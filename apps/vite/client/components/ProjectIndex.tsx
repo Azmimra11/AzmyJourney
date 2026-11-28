@@ -1,6 +1,5 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { motion, useMotionValue, useSpring } from "framer-motion"
 import { layoutClass, projectCategories, type Project } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
 import { usePublicDoc } from "../content/cmsStore"
@@ -129,13 +128,45 @@ export function GridView({ projects: visibleProjects }: { projects: Project[] })
   )
 }
 
+/**
+ * LIST VIEW — full-width editorial canvas.
+ * A full-bleed preview stage stays pinned under the header; the index rows scroll
+ * beneath it. Hover (or tap on touch) a row to show its project; while scrolling,
+ * the stage follows the row passing through the reading line, both directions.
+ * All previews stay mounted and crossfade, so switching never flickers.
+ */
 function ListView({ projects: visibleProjects, numbers }: { projects: Project[]; numbers: Map<string, string> }) {
-  const [hovered, setHovered] = useState<number | null>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const sx = useSpring(x, { stiffness: 260, damping: 32 })
-  const sy = useSpring(y, { stiffness: 260, damping: 32 })
+  const [active, setActive] = useState(0)
+  const hovering = useRef(false)
+  const pointerType = useRef("mouse")
+  const stageRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const current = visibleProjects[Math.min(active, visibleProjects.length - 1)]
+
+  // Scroll sync: the row crossing the reading line (just under the stage) becomes active.
+  useEffect(() => {
+    const onScroll = () => {
+      if (hovering.current) return
+      const stage = stageRef.current
+      const list = listRef.current
+      if (!stage || !list) return
+      const stageBottom = stage.getBoundingClientRect().bottom
+      const probe = stageBottom + (window.innerHeight - stageBottom) * 0.35
+      const rows = Array.from(list.children) as HTMLElement[]
+      let next = 0
+      rows.forEach((row, i) => {
+        if (row.getBoundingClientRect().top <= probe) next = i
+      })
+      setActive(next)
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [visibleProjects])
 
   // Rows rise in with scroll progress and rewind when scrolling back up.
   useScrollMotion(listRef, ({ root, intensity }) => {
@@ -153,23 +184,65 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
     })
   }, [visibleProjects])
 
+  if (!current) return null
+
   return (
-    <div
-      className="relative"
-      onPointerMove={(e) => {
-        x.set(e.clientX)
-        y.set(e.clientY)
-      }}
-      onPointerLeave={() => setHovered(null)} data-oid="a86eee86e8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true"
-    >
-      <ul ref={listRef} data-oid="feecaa3ee3">
+    <div className="relative" data-oid="a86eee86e8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      <div ref={stageRef} className="sticky top-[56px] z-20 -mx-ds-md bg-background pt-ds-sm md:top-[66px] md:-mx-[20px]" data-oid="0d59b1c63f">
+        <Link
+          to={`/projects/${current.slug}`}
+          data-cursor="View project"
+          aria-label={`View ${current.title}`}
+          className="relative block h-[46vh] w-full overflow-hidden bg-muted md:h-[64vh]" data-oid="0ffaf25cb9"
+        >
+          {visibleProjects.map((project, index) => (
+            <div
+              key={project.id}
+              aria-hidden={index !== active}
+              data-active={index === active}
+              className="absolute inset-0 scale-[1.04] opacity-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:scale-100 data-[active=true]:opacity-100" data-oid="070547054f" data-oid-shared="true"
+            >
+              <Media media={project.thumbnail} className="h-full" eager={index < 2} />
+            </div>
+          ))}
+        </Link>
+        <div className="grid grid-cols-[auto_1fr_auto] items-baseline gap-ds-md border-b border-foreground px-ds-md py-ds-sm md:grid-cols-4 md:gap-ds-lg md:px-[20px]" data-oid="fb9dc5695b">
+          <span className="text-label uppercase text-muted-foreground" data-oid="d087e6f001">{`{${numbers.get(current.id) ?? String(active + 1).padStart(2, "0")}}`}</span>
+          <span className="truncate text-[16px] font-semibold tracking-[-0.02em]" data-oid="3c7e207ba5">{current.title}</span>
+          <span className="hidden text-label uppercase text-muted-foreground md:block" data-oid="c691ae19dc">{current.category}</span>
+          <span className="text-label uppercase text-muted-foreground" data-oid="2cea24baeb">{current.year}</span>
+        </div>
+      </div>
+
+      <ul
+        ref={listRef}
+        onPointerLeave={() => {
+          hovering.current = false
+        }}
+        data-oid="feecaa3ee3"
+      >
         {visibleProjects.map((project, index) => (
           <li key={project.id} data-oid="7741686c44" data-oid-shared="true">
             <Link
               to={`/projects/${project.slug}`}
               data-cursor="Open"
-              onPointerEnter={() => setHovered(index)}
-              className="group grid grid-cols-2 items-baseline gap-ds-lg border-b border-border py-ds-md transition-colors duration-300 hover:border-foreground md:grid-cols-4 md:py-ds-lg" data-oid="c03495ef74" data-oid-shared="true"
+              aria-current={index === active ? "true" : undefined}
+              onPointerDown={(e) => {
+                pointerType.current = e.pointerType
+              }}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return
+                hovering.current = true
+                setActive(index)
+              }}
+              onClick={(e) => {
+                // Touch: first tap previews the project, a second tap opens it.
+                if (pointerType.current !== "mouse" && index !== active) {
+                  e.preventDefault()
+                  setActive(index)
+                }
+              }}
+              className="group grid grid-cols-2 items-baseline gap-ds-lg border-b border-border py-ds-md text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground md:grid-cols-4 md:py-ds-lg" data-oid="c03495ef74" data-oid-shared="true"
             >
               <span className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="de454a9e17" data-oid-shared="true">{project.client || `{${numbers.get(project.id) ?? ""}}`}</span>
               <span className="text-right text-[22px] font-medium tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[8px] md:text-left md:text-[32px]" data-oid="a92b3123dc" data-oid-shared="true">
@@ -181,24 +254,8 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
           </li>
         ))}
       </ul>
-
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-40 hidden lg:block"
-        style={{ x: sx, y: sy }} data-oid="1a25ae4cea" data-oid-style-dynamic="x,y"
-      >
-        <div className="relative w-[320px] translate-x-[40px] -translate-y-1/2" data-oid="548f801d9a">
-        {visibleProjects.map((project, index) => (
-          <div
-            key={project.id}
-            data-active={hovered === index}
-            className="absolute left-0 top-0 w-full scale-95 opacity-0 transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] data-[active=true]:scale-100 data-[active=true]:opacity-100" data-oid="1edf508c56" data-oid-shared="true"
-          >
-            <Media media={project.thumbnail} />
-          </div>
-        ))}
-        </div>
-      </motion.div>
+      {/* Lets the last rows reach the reading line so every project can be previewed by scrolling. */}
+      <div aria-hidden="true" className="h-[24vh]" data-oid="4da931ac38" />
     </div>
   )
 }

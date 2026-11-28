@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { cn } from "@vibe/ui"
-import { layoutClass, type Project } from "../content/projects"
+import type { MediaAsset, Project } from "../content/projects"
+
+/**
+ * Full-bleed chapter height by image orientation (literal classes for Tailwind).
+ * Width is always 100vw; the image covers the frame from its centre, never stretched.
+ */
+export function chapterHeight(media: MediaAsset): string {
+  const [w, h] = (media.ratio || "").split("/").map(Number)
+  const r = w && h ? w / h : 16 / 9
+  if (r < 0.87) return "max-h-[80vh] md:max-h-none md:h-[85vh]"
+  if (r <= 1.15) return "max-h-[80vh] md:max-h-none md:h-[80vh]"
+  return "max-h-[80vh] md:max-h-none md:h-[72vh]"
+}
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 import { Media } from "./Media"
 
@@ -103,8 +114,6 @@ export function ProjectStack({ projects, numbers }: { projects: Project[]; numbe
     >
       {projects.map((project, index) => {
         const slot = Math.min(index, maxStack - 1)
-        const span = layoutClass(project, index)
-        const alignEnd = index % 2 === 1 && !span.includes("col-start") && !span.includes("col-span-12")
         return (
           <div key={project.id} data-stack-layer className="contents" data-oid="543faecb04" data-oid-shared="true" data-oid-instance-targetable="true">
             <div data-stack-anchor aria-hidden="true" className="h-0" data-oid="bd696b3e54" data-oid-shared="true" data-oid-instance-targetable="true" />
@@ -132,15 +141,15 @@ export function ProjectStack({ projects, numbers }: { projects: Project[]; numbe
               </p>
             </Link>
 
-            <div data-stack-body className="relative z-0 grid grid-cols-1 pb-ds-2xl pt-ds-sm md:grid-cols-12 md:gap-x-[20px] md:pb-ds-3xl" data-oid="444a85e45b" data-oid-shared="true" data-oid-instance-targetable="true">
-              <div data-stack-fold className={cn("col-span-1 will-change-transform", span, alignEnd && "md:col-end-13")} data-oid="6cbb518528" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true">
+            <div data-stack-body className="relative z-0 -mx-ds-md pb-ds-2xl pt-ds-sm md:-mx-[20px] md:pb-ds-3xl" data-oid="444a85e45b" data-oid-shared="true" data-oid-instance-targetable="true">
+              <div data-stack-fold className="w-full will-change-transform" data-oid="6cbb518528" data-oid-shared="true" data-oid-instance-targetable="true">
                 <Link
                   to={`/projects/${project.slug}`}
                   data-cursor="View project"
                   className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground" data-oid="d9e07fbf35" data-oid-shared="true" data-oid-instance-targetable="true"
                 >
-                  <Media media={project.thumbnail} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
-                  <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md pt-ds-sm" data-oid="ed396edcda" data-oid-shared="true" data-oid-instance-targetable="true">
+                  <Media media={project.thumbnail} className={chapterHeight(project.thumbnail)} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
+                  <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md px-ds-md pt-ds-sm md:px-[20px]" data-oid="ed396edcda" data-oid-shared="true" data-oid-instance-targetable="true">
                     <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="2727863774" data-oid-shared="true" data-oid-instance-targetable="true">
                       {project.description}
                     </p>

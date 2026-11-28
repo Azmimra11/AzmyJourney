@@ -51,7 +51,7 @@ export function ProjectsPanel({ onSelectProject }: { onSelectProject?: (slug: st
         <CategoriesManager />
       ) : (
         <div className="grid grid-cols-1 gap-ds-xl xl:grid-cols-[320px_minmax(0,1fr)] xl:gap-ds-lg" data-oid="2521cc659b">
-          <aside data-lenis-prevent className="flex flex-col gap-ds-md xl:sticky xl:top-[88px] xl:max-h-[calc(100vh-110px)] xl:self-start xl:overflow-y-auto" data-oid="ab24d6749d" data-oid-text-editable="false" data-oid-text-source="element:button|element:ul|expression:3c3ce8e7255a|element:p">
+          <aside data-lenis-prevent className="flex flex-col gap-ds-md xl:sticky xl:top-[88px] xl:max-h-[calc(100vh-110px)] xl:self-start xl:overflow-y-auto" data-oid="ab24d6749d" data-oid-text-editable="false" data-oid-text-source="element:button|element:ul|expression:16471adec09c|element:p">
             <button type="button" onClick={() => select(projectActions.add().id)} className="ds-button ds-button-primary w-full justify-center" data-oid="54f3081f0b">
               <Plus className="h-[14px] w-[14px]" aria-hidden="true" data-oid="bd4addad76" />
               New project

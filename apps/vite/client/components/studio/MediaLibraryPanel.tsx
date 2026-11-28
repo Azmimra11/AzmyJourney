@@ -182,10 +182,10 @@ export function MediaLibraryPanel() {
                       </option>
                     ))}
                   </select>
-                  <div data-oid="a33793260f" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:p|expression:e313296caba2">
+                  <div data-oid="a33793260f" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:p|expression:62d7820cebd8">
                     <p className="text-label uppercase text-muted-foreground" data-oid="b4ea9255ed" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="text|expression:ba1306fa89d1">Used in {used.length}</p>
                     {used.length ? (
-                      <ul className="mt-ds-xs flex flex-col gap-[2px]" data-oid="501c15852a" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:243172b8bed8|expression:00e45711bbae">
+                      <ul className="mt-ds-xs flex flex-col gap-[2px]" data-oid="501c15852a" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:6ba07599281b|expression:c55f5efa2187">
                         {used.slice(0, 4).map((u) => (
                           <li key={u} className="truncate text-caption" data-oid="47fb2cb702" data-oid-shared="true">{u}</li>
                         ))}

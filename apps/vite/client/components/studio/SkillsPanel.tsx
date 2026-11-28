@@ -50,7 +50,7 @@ export function SkillsPanel() {
               <li key={skill.id} className="grid grid-cols-1 gap-ds-sm border-b border-border py-ds-md md:grid-cols-[48px_1fr_200px_auto] md:items-center md:gap-ds-md" data-oid="3d9bcaffdf" data-oid-shared="true">
                 <span className="text-label uppercase text-muted-foreground" data-oid="79127057f9" data-oid-shared="true">{`{${String(index + 1).padStart(2, "0")}}`}</span>
                 <input type="text" value={skill.name} aria-label="Skill name" onChange={(e) => update(skill.id, { name: e.target.value })} className="ds-input text-[18px] font-semibold" data-oid="e78e46196f" data-oid-shared="true" />
-                <select value={skill.groupId} aria-label="Skill group" onChange={(e) => update(skill.id, { groupId: e.target.value })} className="ds-input" data-oid="cd8b95c94b" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:option|expression:8875fe324d01">
+                <select value={skill.groupId} aria-label="Skill group" onChange={(e) => update(skill.id, { groupId: e.target.value })} className="ds-input" data-oid="cd8b95c94b" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:option|expression:72edfe60a8f8">
                   <option value="" data-oid="9a8fcae783" data-oid-shared="true">No group</option>
                   {skillGroups.map((g) => (
                     <option key={g.id} value={g.id} data-oid="82701052a9" data-oid-shared="true">

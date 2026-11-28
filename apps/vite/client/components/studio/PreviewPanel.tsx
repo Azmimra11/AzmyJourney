@@ -42,7 +42,7 @@ export function PreviewPanel({ path, onPathChange, onClose }: { path: string; on
           <span className="text-caption uppercase text-muted-foreground" data-oid="8b24502d09">Draft · not published</span>
         </div>
         <div className="flex items-center gap-ds-xs" data-oid="e8ce556031">
-          <select value={path} onChange={(e) => onPathChange(e.target.value)} aria-label="Preview page" className="ds-input h-[32px] w-[190px] py-0 text-[13px]" data-oid="18ecb895f7" data-oid-text-editable="false" data-oid-text-source="element:option|element:option|element:option|expression:6c00b6404e87">
+          <select value={path} onChange={(e) => onPathChange(e.target.value)} aria-label="Preview page" className="ds-input h-[32px] w-[190px] py-0 text-[13px]" data-oid="18ecb895f7" data-oid-text-editable="false" data-oid-text-source="element:option|element:option|element:option|expression:ed5822d364e6">
             <option value="/" data-oid="114234fa80">Home</option>
             <option value="/information" data-oid="b6afc81591">Information</option>
             <option value="/contact" data-oid="97d32fb582">Contact</option>

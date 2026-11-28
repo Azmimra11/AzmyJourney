@@ -134,7 +134,7 @@ export default function Studio() {
   })()
 
   return (
-    <div className="min-h-screen bg-background text-foreground" data-oid="18f754550a" data-oid-component-root="true" data-oid-text-editable="false" data-oid-text-source="element:aside|element:div|expression:0165983a1dde|expression:85b7c529fcb3">
+    <div className="min-h-screen bg-background text-foreground" data-oid="18f754550a" data-oid-component-root="true" data-oid-text-editable="false" data-oid-text-source="element:aside|element:div|expression:633107736aa5|expression:85b7c529fcb3">
       {/* Sidebar */}
       <aside
         data-lenis-prevent
@@ -174,7 +174,7 @@ export default function Studio() {
         </div>
       </aside>
 
-      <div className="lg:pl-[248px]" data-oid="73b8e9c197" data-oid-text-editable="false" data-oid-text-source="element:header|expression:c805edad3d8a|element:div">
+      <div className="lg:pl-[248px]" data-oid="73b8e9c197" data-oid-text-editable="false" data-oid-text-source="element:header|expression:ccad0292749a|element:div">
         {/* Top bar */}
         <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between gap-ds-md border-b border-foreground bg-background/95 px-ds-md backdrop-blur-md lg:px-ds-xl" data-oid="539527cc2a">
           <div className="flex min-w-0 items-center gap-ds-md" data-oid="e5fdf7f447">
@@ -190,8 +190,8 @@ export default function Studio() {
               {statusLabel}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-ds-sm" data-oid="59e2a03832" data-oid-text-editable="false" data-oid-text-source="element:button|expression:8d5913273e2a|element:button|element:button">
-            <button type="button" aria-pressed={previewOpen} onClick={() => setPreviewOpen((v) => !v)} className="ds-button ds-button-secondary aria-pressed:bg-foreground aria-pressed:text-background" data-oid="bd6a0daf2b" data-oid-text-editable="false" data-oid-text-source="expression:344242dc00a5|text">
+          <div className="flex shrink-0 items-center gap-ds-sm" data-oid="59e2a03832" data-oid-text-editable="false" data-oid-text-source="element:button|expression:444561fca7f6|element:button|element:button">
+            <button type="button" aria-pressed={previewOpen} onClick={() => setPreviewOpen((v) => !v)} className="ds-button ds-button-secondary aria-pressed:bg-foreground aria-pressed:text-background" data-oid="bd6a0daf2b" data-oid-text-editable="false" data-oid-text-source="expression:939b94f3e341|text">
               {previewOpen ? <EyeOff className="h-[14px] w-[14px]" aria-hidden="true" data-oid="1ed20921f1" /> : <Eye className="h-[14px] w-[14px]" aria-hidden="true" data-oid="3ddebe6a22" />}
               Preview
             </button>
@@ -215,7 +215,7 @@ export default function Studio() {
 
         {status.error ? <p className="border-b border-destructive bg-background px-ds-xl py-ds-sm text-[14px] font-semibold text-destructive" data-oid="42ea6ae7f2">{status.error}</p> : null}
 
-        <div data-preview={previewOpen} className="grid grid-cols-1 xl:data-[preview=true]:grid-cols-[minmax(0,1fr)_minmax(0,46%)]" data-oid="c8b47c991c" data-oid-text-editable="false" data-oid-text-source="element:main|expression:3819b056ec18">
+        <div data-preview={previewOpen} className="grid grid-cols-1 xl:data-[preview=true]:grid-cols-[minmax(0,1fr)_minmax(0,46%)]" data-oid="c8b47c991c" data-oid-text-editable="false" data-oid-text-source="element:main|expression:b95091a0aea6">
           <main className="min-w-0 px-ds-md py-ds-xl lg:px-ds-xl" data-oid="99fa7c6d4a" data-oid-text-editable="false" data-oid-text-source="expression:7040cb72e5b1|element:div">
             {panel}
             <div className="h-ds-2xl" data-oid="9f1ed167ac" />

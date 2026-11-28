@@ -9,7 +9,7 @@ export function SiteFooter({ showLocation = true }: {showLocation?: boolean;}) {
         <p className="text-label uppercase" data-oid="e16506328f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="text|expression:46f46b7add79|expression:3400d7c21f2c">© {new Date().getFullYear()} {settings.copyright}</p>
         <p className="text-label uppercase text-muted-foreground" data-oid="ff997c8864" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{profile.title}</p>
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="08b2b53021" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{showLocation ? profile.location : ""}</p>
-        <div className="flex items-baseline gap-ds-md md:justify-self-end" data-oid="b8e3e0a06d" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:3a447e60ada6|element:button">
+        <div className="flex items-baseline gap-ds-md md:justify-self-end" data-oid="b8e3e0a06d" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:c11e647af84c|element:button">
           {isPreviewMode ? null :
           <Link to="/studio" className="w-fit text-label uppercase text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-oid="862cb0cf16" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
               Studio

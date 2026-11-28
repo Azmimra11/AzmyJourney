@@ -116,7 +116,7 @@ export function NavigationPanel() {
                     id={`dest-${item.id}`}
                     value={preset ? item.to : "custom"}
                     onChange={(e) => update(item.id, { to: e.target.value === "custom" ? "https://" : e.target.value })}
-                    className="ds-input w-[48%]" data-oid="bd5dadcc4c" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:14b21e968e08|element:option"
+                    className="ds-input w-[48%]" data-oid="bd5dadcc4c" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:c5c41105263c|element:option"
                   >
                     {DESTINATIONS.map((d) => (
                       <option key={d.value} value={d.value} data-oid="ac32cdbef7" data-oid-shared="true">

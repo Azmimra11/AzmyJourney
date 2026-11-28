@@ -74,7 +74,7 @@ export function DashboardPanel({ onPublish, onSave }: { onPublish: () => void; o
       </div>
 
       <div className="grid grid-cols-1 gap-ds-xl lg:grid-cols-2 lg:gap-ds-lg" data-oid="49a6247676">
-        <section className="border-t border-foreground pt-ds-md" data-oid="cdecbd426b" data-oid-text-editable="false" data-oid-text-source="element:h2|expression:1dae1c3d66b8">
+        <section className="border-t border-foreground pt-ds-md" data-oid="cdecbd426b" data-oid-text-editable="false" data-oid-text-source="element:h2|expression:3d32c1d2e50d">
           <h2 className="text-label uppercase text-muted-foreground" data-oid="96298a10c9">To complete your profile</h2>
           {completion.missing.length ? (
             <ul className="mt-ds-md" data-oid="e3f75aa1b0">

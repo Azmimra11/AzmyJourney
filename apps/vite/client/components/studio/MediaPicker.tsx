@@ -122,7 +122,7 @@ export function AssetField({ label, value, onChange, folder, hint, square }: { l
     if (!isLibraryRef(value)) setPath(value)
   }, [value])
   return (
-    <div className="ds-field" data-oid="61c9bbfa4c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|element:div|expression:70c2c2107ff2|expression:a31e5e0e2d01">
+    <div className="ds-field" data-oid="61c9bbfa4c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|element:div|expression:1038547740d9|expression:a31e5e0e2d01">
       <p className="ds-field-label" data-oid="d2a190feef" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{label}</p>
       <div className="flex items-start gap-ds-md border border-border p-ds-sm" data-oid="43968efd7d" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         <div className={`${square ? "h-[64px] w-[64px]" : "h-[72px] w-[128px]"} shrink-0 overflow-hidden border border-border`} data-oid="ef1e15faa5" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-classname-dynamic="true">
@@ -139,7 +139,7 @@ export function AssetField({ label, value, onChange, folder, hint, square }: { l
             className="ds-input"
             aria-label={`${label} path or URL`} data-oid="71a6c3b121" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-attr-dynamic="placeholder"
           />
-          <div className="flex flex-wrap gap-ds-xs" data-oid="9a315b4f1f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:269b7b61eec0">
+          <div className="flex flex-wrap gap-ds-xs" data-oid="9a315b4f1f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:59e4781c7119">
             <button type="button" onClick={() => setOpen(true)} className="ds-button ds-button-secondary" data-oid="97d5983890" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
               <ImagePlus className="h-[14px] w-[14px]" aria-hidden="true" data-oid="589e4e01c1" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
               Choose / upload

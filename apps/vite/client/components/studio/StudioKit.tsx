@@ -18,8 +18,8 @@ export function uid(prefix: string) {
 
 export function PanelHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-ds-lg border-b border-foreground pb-ds-lg" data-oid="2f36149cfb" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:5ef994ab3ef9">
-      <div className="max-w-[720px]" data-oid="ac8cee34f3" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|element:h1|expression:9856bea422de">
+    <div className="flex flex-wrap items-end justify-between gap-ds-lg border-b border-foreground pb-ds-lg" data-oid="2f36149cfb" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:2ecaa8d1d049">
+      <div className="max-w-[720px]" data-oid="ac8cee34f3" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|element:h1|expression:f11894d4da8d">
         <p className="text-label uppercase text-muted-foreground" data-oid="a5914dd4fa" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{eyebrow}</p>
         <h1 className="mt-ds-sm text-[56px] font-semibold leading-[0.92] tracking-[-0.055em]" data-oid="ed028cfb27" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</h1>
         {description ? <p className="mt-ds-md text-[16px] leading-[1.5] tracking-[-0.01em] text-muted-foreground" data-oid="a643935c50" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{description}</p> : null}
@@ -32,7 +32,7 @@ export function PanelHeader({ eyebrow, title, description, actions }: { eyebrow:
 export function ToggleField({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (value: boolean) => void; hint?: string }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-ds-xs" data-oid="2018ffb692" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:label|expression:70c2c2107ff2">
+    <div className="flex flex-col gap-ds-xs" data-oid="2018ffb692" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:label|expression:4f4296785665">
       <label htmlFor={id} className="flex w-fit cursor-pointer items-center gap-ds-sm" data-oid="0af773835b" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" data-oid="3ff4854a84" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
         <span aria-hidden="true" className="relative h-[20px] w-[36px] shrink-0 rounded-full bg-border transition-colors duration-200 peer-checked:bg-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring after:absolute after:left-[2px] after:top-[2px] after:h-[16px] after:w-[16px] after:rounded-full after:bg-background after:transition-transform after:duration-200 peer-checked:after:translate-x-[16px]" data-oid="c5e54e02d1" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
@@ -68,7 +68,7 @@ export function LinesField({ label, values, onChange, hint, rows = 5 }: { label:
     setText((current) => (current.split("\n").map((s) => s.trim()).filter(Boolean).join("\n") === joined ? current : joined))
   }, [joined])
   return (
-    <div className="ds-field" data-oid="a129899d6b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:label|element:textarea|expression:70c2c2107ff2">
+    <div className="ds-field" data-oid="a129899d6b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:label|element:textarea|expression:9806c551420f">
       <label htmlFor={id} className="ds-field-label" data-oid="16ed38e83f">{label}</label>
       <textarea
         id={id}
@@ -93,7 +93,7 @@ export function CategoryPicker({ selected, onChange }: { selected: string[]; onC
   return (
     <div className="ds-field md:col-span-2" data-oid="991931fd0a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <p className="ds-field-label" data-oid="8444394335">Filter categories</p>
-      <div className="flex flex-wrap gap-ds-xs" data-oid="a71f6e3ab4" data-oid-text-editable="false" data-oid-text-source="expression:0218a618824c|expression:08221bc9f379">
+      <div className="flex flex-wrap gap-ds-xs" data-oid="a71f6e3ab4" data-oid-text-editable="false" data-oid-text-source="expression:e6c4bf76de30|expression:8970729b0c70">
         {categories.map((c) => (
           <button
             key={c.id}
