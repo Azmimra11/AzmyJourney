@@ -5,6 +5,7 @@ import { useVisibleProjects } from "../content/projectStore"
 import { PROJECT_ROW_GRID, ProjectRowCells } from "./ProjectRow"
 import { usePublicDoc } from "../content/cmsStore"
 import { Media } from "./Media"
+import { ProjectImage } from "./ProjectImage"
 import { Reveal } from "./Reveal"
 import { ProjectStack } from "./ProjectStack"
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
@@ -204,7 +205,11 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
               data-active={index === active}
               className="absolute inset-0 scale-[1.04] opacity-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:scale-100 data-[active=true]:opacity-100" data-oid="070547054f" data-oid-shared="true"
             >
-              <Media media={project.thumbnail} className="h-full" eager={index < 2} />
+              {project.display ? (
+                <ProjectImage media={project.thumbnail} display={{ ...project.display, mode: "static" }} className="h-full" eager={index < 2} />
+              ) : (
+                <Media media={project.thumbnail} className="h-full" eager={index < 2} />
+              )}
             </div>
           ))}
         </Link>

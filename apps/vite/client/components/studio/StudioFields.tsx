@@ -63,7 +63,7 @@ export function SelectField<T extends string>({ label, value, options, onChange 
 
 export function StudioSection({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="grid grid-cols-1 gap-ds-lg border-t border-foreground pt-ds-md lg:grid-cols-4" data-oid="dd24986415" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+    <section className="grid grid-cols-1 gap-ds-lg border-t border-foreground pt-ds-md lg:grid-cols-4" data-oid="dd24986415" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-callsite-single="true">
       <div className="flex flex-col gap-ds-sm" data-oid="12788e66ce" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:h3|expression:b77cad146760">
         <h3 className="text-label uppercase text-muted-foreground" data-oid="251a376201" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</h3>
         {aside}

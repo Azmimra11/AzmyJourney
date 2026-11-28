@@ -6,6 +6,7 @@ import { projectActions, slugify, uniqueSlug } from "../../content/projectStore"
 import { GalleryEditor } from "./GalleryEditor"
 import { MediaField, SelectField, StudioSection, TextField } from "./StudioFields"
 import { CategoryPicker } from "./StudioKit"
+import { ImageDisplayEditor } from "./ImageDisplayEditor"
 
 const LAYOUT_OPTIONS = (Object.keys(LAYOUT_LABELS) as ProjectLayout[]).map((value) => ({ value, label: LAYOUT_LABELS[value] }))
 
@@ -156,6 +157,8 @@ export function ProjectEditor({ project }: { project: Project }) {
         <MediaField key={`${project.id}-thumb`} label="Thumbnail" media={project.thumbnail} onChange={(thumbnail) => set({ thumbnail })} />
         <MediaField key={`${project.id}-hero`} label="Hero" media={project.hero} onChange={(hero) => set({ hero })} />
       </StudioSection>
+
+      <ImageDisplayEditor project={project} onChange={(display) => set({ display })} />
 
       <StudioSection
         title="Gallery"

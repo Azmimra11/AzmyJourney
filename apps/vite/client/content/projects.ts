@@ -22,6 +22,8 @@
  * "auto" follows the site's established rhythm based on the project's position.
  */
 
+import type { ImageDisplay } from "./imageDisplay"
+
 export type MediaAsset = {
   type: "image" | "video"
   src: string
@@ -65,6 +67,8 @@ export type Project = {
   videoUrl?: string
   externalUrl?: string
   hidden?: boolean
+  /** Per-project image display & motion settings (Studio). Absent = site default reveal. */
+  display?: ImageDisplay
   layout: ProjectLayout
 }
 

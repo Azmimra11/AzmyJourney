@@ -39,6 +39,8 @@ const projectSchema = z.object({
   videoUrl: z.string().optional(),
   externalUrl: z.string().optional(),
   hidden: z.boolean().optional(),
+  // Per-project image display & motion settings — normalised by resolveDisplay() at render time.
+  display: z.any().optional(),
   layout: z.enum(["auto", "full", "wide", "narrow", "half", "centered"]).default("auto"),
 })
 

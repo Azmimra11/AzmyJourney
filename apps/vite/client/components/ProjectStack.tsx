@@ -3,6 +3,8 @@ import { Link } from "react-router-dom"
 import type { MediaAsset, Project } from "../content/projects"
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 import { Media } from "./Media"
+import { ProjectImage } from "./ProjectImage"
+import { STATIC_FULLSCREEN_FRAME } from "../content/imageDisplay"
 import { PROJECT_ROW_GRID, ProjectRowCells } from "./ProjectRow"
 
 /**
@@ -110,8 +112,18 @@ export function ProjectStack({ projects, numbers }: { projects: Project[]; numbe
 
                 {/* Preview — full width, normal flow, passes beneath the docked rows. */}
                 <div className="relative z-0 pb-ds-2xl pt-ds-sm md:pb-ds-3xl" data-oid="70f424a1a4" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <Link to={`/projects/${project.slug}`} data-cursor="View project" className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground" data-oid="fc1b3f2002" data-oid-shared="true" data-oid-instance-targetable="true">
-                    <Media media={project.thumbnail} className={chapterHeight(project.thumbnail)} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
+                  <Link to={`/projects/${project.slug}`} data-cursor="View project" className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground" data-oid="fc1b3f2002" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:bee6e663340e|element:div">
+                    {project.display ? (
+                      // Studio → Image display & motion: per-project static fullscreen or subtle motion.
+                      <ProjectImage
+                        media={project.thumbnail}
+                        display={project.display}
+                        className={project.display.mode === "static" ? STATIC_FULLSCREEN_FRAME : chapterHeight(project.thumbnail)}
+                        eager={index === 0}
+                      />
+                    ) : (
+                      <Media media={project.thumbnail} className={chapterHeight(project.thumbnail)} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
+                    )}
                     <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md px-ds-md pt-ds-sm md:px-[20px]" data-oid="7cedd7d55a" data-oid-shared="true" data-oid-instance-targetable="true">
                       <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="1d56bc69a1" data-oid-shared="true" data-oid-instance-targetable="true">
                         {project.description}
