@@ -1,88 +1,140 @@
 ---
-version: 1
-description: "A crisp blue foundation with restrained violet and sky accents."
-font:
-  inter: { source: google, sourceFamilyId: Inter, cssFamilyName: Inter, fallback: sans-serif }
-  source-serif-4: { source: google, sourceFamilyId: "Source Serif 4", cssFamilyName: "Source Serif 4", fallback: serif }
-  jetbrains-mono: { source: google, sourceFamilyId: "JetBrains Mono", cssFamilyName: "JetBrains Mono", fallback: monospace }
-spacing:
-  xs: "0.25rem"
-  sm: "0.5rem"
-  md: "1rem"
-  lg: "1.5rem"
-  xl: "2rem"
-  2xl: "3rem"
-  3xl: "4rem"
-radii:
-  none: "0px"
-  sm: "0.25rem"
-  md: "0.375rem"
-  lg: "0.5rem"
-  xl: "0.75rem"
-  full: "9999px"
-type:
-  scale:
-    display: { fontSize: "3rem", lineHeight: "1.1", letterSpacing: "-0.03em", fontKey: inter, fontStyle: normal }
-    heading: { fontSize: "1.5rem", lineHeight: "1.25", letterSpacing: "-0.015em", fontKey: inter, fontStyle: normal }
-    body: { fontSize: "1rem", lineHeight: "1.6", letterSpacing: "normal", fontKey: inter, fontStyle: normal }
-    label: { fontSize: "0.875rem", lineHeight: "1.4", letterSpacing: "0.01em", fontKey: source-serif-4, fontStyle: normal }
-    caption: { fontSize: "0.75rem", lineHeight: "1.4", letterSpacing: "0.02em", fontKey: jetbrains-mono, fontStyle: normal }
-  weights: { display: 700, heading: 600, body: 400, label: 500, caption: 400 }
 colors:
   primitives:
     expressive:
-      primary: { "100": "#DBEAFE", "300": "#93C5FD", "500": "#3B82F6", "700": "#1D4ED8", "900": "#1E3A8A" }
-      secondary: { "100": "#EDE9FE", "300": "#C4B5FD", "500": "#8B5CF6", "700": "#6D28D9", "900": "#4C1D95" }
-      tertiary: { "100": "#E0F2FE", "300": "#7DD3FC", "500": "#0EA5E9", "700": "#0369A1", "900": "#0C4A6E" }
-    status:
-      danger: { "100": "#FEE2E2", "300": "#FCA5A5", "500": "#EF4444", "700": "#B91C1C", "900": "#7F1D1D" }
-      success: { "100": "#DCFCE7", "300": "#86EFAC", "500": "#22C55E", "700": "#15803D", "900": "#14532D" }
-      warning: { "100": "#FEF3C7", "300": "#FCD34D", "500": "#F59E0B", "700": "#B45309", "900": "#78350F" }
-      info: { "100": "#DBEAFE", "300": "#93C5FD", "500": "#3B82F6", "700": "#1D4ED8", "900": "#1E3A8A" }
+      primary:
+        "100": 0 0% 94.9%
+        "300": 0 0% 74.1%
+        "500": 0 0% 42%
+        "700": 0 0% 14.9%
+        "900": 0 0% 3.9%
+      secondary:
+        "100": 48 18.5% 94.7%
+        "300": 46.7 10.8% 83.7%
+        "500": 42 5.2% 62%
+        "700": 42.9 4.3% 32%
+        "900": 40 5.1% 11.6%
+      tertiary:
+        "100": 16.9 100% 93.7%
+        "300": 16.1 100% 78%
+        "500": 13.4 100% 55.1%
+        "700": 13.4 89.3% 40.2%
+        "900": 13.3 92.1% 24.9%
     neutral:
-      gray: { "100": "#FFFFFF", "300": "#E5E7EB", "500": "#9CA3AF", "700": "#4B5563", "900": "#111827" }
+      neutral:
+        "100": 0 0% 100%
+        "300": 0 0% 90.2%
+        "500": 0 0% 54.9%
+        "700": 0 0% 23.9%
+        "900": 0 0% 0%
+    status:
+      danger:
+        "100": 4.4 87.1% 93.9%
+        "300": 4.8 80% 78.4%
+        "500": 4.2 78.1% 53.5%
+        "700": 3.9 74.6% 40.2%
+        "900": 3.8 76% 24.5%
+      success:
+        "100": 139.1 52.4% 91.8%
+        "300": 139.2 53.4% 71.4%
+        "500": 141.3 69.9% 40.4%
+        "700": 142 70.6% 28%
+        "900": 143.6 71.8% 15.3%
+      warning:
+        "100": 41.5 90.7% 91.6%
+        "300": 42.1 87.9% 70.8%
+        "500": 41.2 85.6% 49%
+        "700": 39.6 93.9% 32%
+        "900": 39.3 95.7% 18.4%
   semantic:
-    background: "{color.neutral.gray.100}"
-    foreground: "{color.neutral.gray.900}"
-    card: "{color.neutral.gray.100}"
-    card-foreground: "{color.neutral.gray.900}"
-    popover: "{color.neutral.gray.100}"
-    popover-foreground: "{color.neutral.gray.900}"
-    primary: "{color.expressive.primary.500}"
-    primary-foreground: "{color.neutral.gray.100}"
+    accent: "{color.expressive.primary.100}"
+    accent-foreground: "{color.expressive.primary.900}"
+    background: "{color.neutral.neutral.100}"
+    border: "{color.neutral.neutral.300}"
+    card: "{color.neutral.neutral.100}"
+    card-foreground: "{color.expressive.primary.900}"
+    destructive: "{color.status.danger.700}"
+    destructive-foreground: "{color.neutral.neutral.100}"
+    foreground: "{color.expressive.primary.900}"
+    input: "{color.neutral.neutral.300}"
+    muted: "{color.expressive.secondary.100}"
+    muted-foreground: "{color.expressive.primary.500}"
+    popover: "{color.neutral.neutral.100}"
+    popover-foreground: "{color.expressive.primary.900}"
+    primary: "{color.expressive.primary.900}"
+    primary-foreground: "{color.neutral.neutral.100}"
+    ring: "{color.expressive.primary.900}"
     secondary: "{color.expressive.secondary.100}"
-    secondary-foreground: "{color.neutral.gray.900}"
-    muted: "{color.neutral.gray.300}"
-    muted-foreground: "{color.neutral.gray.700}"
-    accent: "{color.expressive.tertiary.100}"
-    accent-foreground: "{color.expressive.tertiary.900}"
-    destructive: "{color.status.danger.500}"
-    destructive-foreground: "{color.neutral.gray.100}"
-    border: "{color.neutral.gray.300}"
-    input: "{color.neutral.gray.300}"
-    ring: "{color.expressive.primary.500}"
-    success: "{color.status.success.500}"
-    success-foreground: "{color.neutral.gray.100}"
-    warning: "{color.status.warning.500}"
-    warning-foreground: "{color.neutral.gray.900}"
-    info: "{color.status.info.500}"
-    info-foreground: "{color.neutral.gray.100}"
-    chart-1: "{color.expressive.primary.500}"
-    chart-2: "{color.expressive.secondary.500}"
-    chart-3: "{color.expressive.tertiary.500}"
-    chart-4: "{color.status.success.500}"
-    chart-5: "{color.status.warning.500}"
+    secondary-foreground: "{color.expressive.primary.900}"
+    success: "{color.status.success.700}"
+    success-foreground: "{color.neutral.neutral.100}"
+    warning: "{color.status.warning.300}"
+    warning-foreground: "{color.expressive.primary.900}"
+description: "Light, high-contrast black-and-white editorial portfolio system:
+  pure white canvas, near-black ink, Swiss neo-grotesk typography in a single
+  Inter family, square corners, no shadows or gradients, with one sparing signal
+  accent reserved for the availability indicator and cursor."
+font:
+  inter:
+    cssFamilyName: Inter
+    fallback: sans-serif
+    source: google
+    sourceFamilyId: Inter
+id: 95d7ed33-dbdd-4cc7-be08-cd82efc90d70
+radii:
+  full: 9999px
+  lg: 2px
+  md: 0px
+  none: 0px
+  sm: 0px
+  xl: 4px
+spacing:
+  2xl: 5rem
+  3xl: 10rem
+  lg: 1.5rem
+  md: 1rem
+  sm: 0.5rem
+  xl: 2.5rem
+  xs: 0.25rem
+type:
+  scale:
+    body:
+      fontKey: inter
+      fontSize: 1rem
+      fontStyle: normal
+      letterSpacing: -0.01em
+      lineHeight: "1.5"
+    caption:
+      fontKey: inter
+      fontSize: 0.6875rem
+      fontStyle: normal
+      letterSpacing: 0.02em
+      lineHeight: "1.35"
+    display:
+      fontKey: inter
+      fontSize: 7.5rem
+      fontStyle: normal
+      letterSpacing: -0.055em
+      lineHeight: "0.92"
+    heading:
+      fontKey: inter
+      fontSize: 2rem
+      fontStyle: normal
+      letterSpacing: -0.03em
+      lineHeight: "1.1"
+    label:
+      fontKey: inter
+      fontSize: 0.75rem
+      fontStyle: normal
+      letterSpacing: 0.04em
+      lineHeight: "1.3"
+  weights:
+    body: 400
+    caption: 400
+    display: 600
+    heading: 500
+    label: 500
+version: 1
 ---
 
-## Overview
-
-This is the normative design system for this app. Semantic aliases resolve
-into the named primitive ramps above, then compile into
-`apps/vite/client/global.css`. Named spacing and radius scales are emitted
-alongside typography and color variables. `global.css` is generated; it is
-regenerated when the design system is applied.
-
-## Guardrail
-
-Components consume semantic utilities such as `bg-background`, `text-foreground`,
-`bg-primary`, and `rounded-lg`. Never hardcode palette values in components.
+Light, high-contrast black-and-white editorial portfolio system: pure white canvas, near-black ink, Swiss neo-grotesk typography in a single Inter family, square corners, no shadows or gradients, with one sparing signal accent reserved for the availability indicator and cursor.

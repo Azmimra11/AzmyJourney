@@ -1,0 +1,71 @@
+{
+  "sourceKind": "designmd",
+  "contrast": [
+    {
+      "pair": "base",
+      "ratio": 19.8,
+      "level": "AAA",
+      "advisory": false
+    },
+    {
+      "pair": "card",
+      "ratio": 19.8,
+      "level": "AAA",
+      "advisory": false
+    },
+    {
+      "pair": "popover",
+      "ratio": 19.8,
+      "level": "AAA",
+      "advisory": false
+    },
+    {
+      "pair": "primary",
+      "ratio": 19.8,
+      "level": "AAA",
+      "advisory": false
+    },
+    {
+      "pair": "secondary",
+      "ratio": 17.83,
+      "level": "AAA",
+      "advisory": false
+    },
+    {
+      "pair": "muted",
+      "ratio": 4.79,
+      "level": "AA",
+      "advisory": false
+    },
+    {
+      "pair": "accent",
+      "ratio": 17.69,
+      "level": "AAA",
+      "advisory": false
+    },
+    {
+      "pair": "destructive",
+      "ratio": 6.6,
+      "level": "AA",
+      "advisory": false
+    },
+    {
+      "pair": "success",
+      "ratio": 5.43,
+      "level": "AA",
+      "advisory": true
+    },
+    {
+      "pair": "warning",
+      "ratio": 13.28,
+      "level": "AAA",
+      "advisory": true
+    }
+  ],
+  "warnings": [],
+  "sourceHash": "6ff9f1b3d67a5a3684fddbb40b57d1458dfe1b4b856ef7992293e137c346ad49",
+  "documentHash": "53faf959b512c1305087b57f3708a46c844b3d8f24e616a42517fa136ced6846",
+  "compiledHash": "4f48aef59c6ff2b5e6133fc2850c666206def5c2d88d95e2ac4fedb29ee0d3da",
+  "fontLoadingHash": "ebb299fb45bfffbef716b00e4fa6852e012665e53a9a289658b34ce63682a3ee",
+  "compilerVersion": 1
+}
