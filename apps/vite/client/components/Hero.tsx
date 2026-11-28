@@ -1,23 +1,23 @@
-import { useRef } from "react"
-import { motion } from "framer-motion"
-import { gsap, useScrollMotion } from "../lib/scrollMotion"
-import { site } from "../content/site"
-import { maskChild, riseChild, staggerParent } from "./motion"
+import { useRef } from "react";
+import { motion } from "framer-motion";
+import { gsap, useScrollMotion } from "../lib/scrollMotion";
+import { site } from "../content/site";
+import { maskChild, riseChild, staggerParent } from "./motion";
 
 export function Hero() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const infoRef = useRef<HTMLDivElement>(null)
-  const nameRef = useRef<HTMLDivElement>(null)
+  const sectionRef = useRef<HTMLElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
 
   // Scroll-away: the info grid lifts and dims, the name drifts slower (parallax). Fully reversible.
   useScrollMotion(sectionRef, ({ root, intensity }) => {
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
-    })
-    tl.to(infoRef.current, { y: -90 * intensity, opacity: 0.15 }, 0)
-    tl.to(nameRef.current, { yPercent: 28 * intensity, xPercent: -2 * intensity }, 0)
-  })
+      scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true }
+    });
+    tl.to(infoRef.current, { y: -90 * intensity, opacity: 0.15 }, 0);
+    tl.to(nameRef.current, { yPercent: 28 * intensity, xPercent: -2 * intensity }, 0);
+  });
 
   return (
     <section ref={sectionRef} aria-labelledby="hero-title" className="px-ds-md md:px-[20px]" data-oid="49191c5b28" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
@@ -26,8 +26,8 @@ export function Hero() {
         variants={staggerParent}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-2 gap-x-ds-lg gap-y-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:pt-ds-lg" data-oid="1a25e7fd25"
-      >
+        className="grid grid-cols-2 gap-x-ds-lg gap-y-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:pt-ds-lg" data-oid="1a25e7fd25">
+        
         <motion.div variants={riseChild} className="col-span-2 md:col-span-1" data-oid="e6f47344a2">
           <p className="text-label uppercase text-muted-foreground" data-oid="4a40fdc1eb">Index — Selected work 2021–2026</p>
         </motion.div>
@@ -38,9 +38,9 @@ export function Hero() {
           <div data-oid="1de44b3b57">
             <h2 className="text-label uppercase text-muted-foreground" data-oid="6d152a432c">Disciplines</h2>
             <ul className="mt-ds-sm text-[16px] font-medium leading-[1.35] tracking-[-0.01em]" data-oid="34fef0b6ca">
-              {site.disciplines.map((d, index) => (
-                <li key={index} data-oid="95c3ee98b6" data-oid-shared="true" data-oid-instance-targetable="true">{d}</li>
-              ))}
+              {site.disciplines.map((d, index) =>
+              <li key={index} data-oid="95c3ee98b6" data-oid-shared="true" data-oid-instance-targetable="true">{d}</li>
+              )}
             </ul>
           </div>
         </motion.div>
@@ -62,17 +62,17 @@ export function Hero() {
         variants={staggerParent}
         initial="hidden"
         animate="visible"
-        className="mt-ds-2xl overflow-hidden md:mt-ds-3xl" data-oid="439a1ee64e"
-      >
+        className="mt-ds-2xl overflow-hidden md:mt-ds-3xl" data-oid="439a1ee64e">
+        
         <motion.div variants={maskChild} data-oid="7cc64c15e3">
           <h1
             id="hero-title"
-            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb"
-          >
-            {site.name}
+            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={{ fontSize: "250px", textAlign: "center" }}>{"Azmi Ramadhan"}
+
+
           </h1>
         </motion.div>
       </motion.div>
-    </section>
-  )
+    </section>);
+
 }
