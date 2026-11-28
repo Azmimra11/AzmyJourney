@@ -1,28 +1,32 @@
 /**
- * PROJECT COLLECTION — the single source of truth for all work.
+ * PROJECT SCHEMA + DEFAULT COLLECTION
  *
- * To add a project: duplicate an entry, give it a unique `slug`, set `order`.
- * To hide a project without deleting it: set `hidden: true`.
- * To reorder: change `order` (lower numbers appear first).
- * To feature on the homepage: `featured: true` (non-featured still appear on /projects list view).
+ * You normally never edit this file. Manage projects visually at `/studio`
+ * (add, duplicate, edit, reorder, hide, remove — with live preview). Studio
+ * edits are saved in the browser; use Studio → "Export JSON" to back them up
+ * and "Import JSON" to restore them on any device.
  *
- * MEDIA: every slot accepts `type: "image"` (jpg / png / webp) or
- * `type: "video"` (mp4 / webm, optionally with a `poster`). Put files in
- * `apps/vite/public/projects/<slug>/` and reference them with assetPath().
- * `ratio` reserves space before load (no layout shift) — use the asset's real
- * proportions ("3/2", "4/5", "16/9", "1/1"…). `fit: "contain"` shows the full
- * asset without cropping. An empty `src` renders a labelled placeholder block.
+ * The list below is the built-in default collection that Studio starts from
+ * (and returns to with "Reset to defaults").
  *
- * LAYOUT: `gridClassName` positions the thumbnail on the homepage 12-column grid
- * (e.g. "md:col-span-6", "md:col-span-8 md:col-start-3").
+ * MEDIA `src` accepts:
+ *   - a path inside `apps/vite/public/` such as "projects/my-slug/hero.jpg"
+ *   - a full URL (https://…)
+ *   - an uploaded image (Studio stores it as a data URL)
+ * `ratio` reserves space before load. Studio auto-detects it from the asset
+ * when you replace a file; "auto" measures the asset at runtime.
+ *
+ * LAYOUT controls the thumbnail footprint on the homepage 12-column grid.
+ * "auto" follows the site's established rhythm based on the project's position.
  */
-import { assetPath } from "../lib/assetPath"
 
 export type MediaAsset = {
   type: "image" | "video"
   src: string
   alt: string
+  /** "3/2", "16/9", "4/5"… or "auto" to measure the asset. */
   ratio: string
+  /** Poster frame for videos (path or URL). */
   poster?: string
   fit?: "cover" | "contain"
 }
@@ -33,7 +37,11 @@ export type GalleryBlock =
   | { kind: "pair"; media: [MediaAsset, MediaAsset]; caption?: string }
   | { kind: "text"; text: string }
 
+export type ProjectLayout = "auto" | "full" | "wide" | "narrow" | "half" | "centered"
+
 export type Project = {
+  /** Stable internal id — never shown, survives slug changes. */
+  id: string
   slug: string
   title: string
   client: string
@@ -46,19 +54,44 @@ export type Project = {
   thumbnail: MediaAsset
   hero: MediaAsset
   gallery: GalleryBlock[]
-  credits?: { role: string; name: string }[]
+  credits: { role: string; name: string }[]
   videoUrl?: string
   externalUrl?: string
-  featured: boolean
-  order: number
   hidden?: boolean
-  gridClassName?: string
+  layout: ProjectLayout
 }
 
-const stock = (file: string) => assetPath(`mercury-stock/${file}`)
+/** Homepage grid footprint per layout preset (literal classes so Tailwind generates them). */
+export const LAYOUT_CLASSES: Record<Exclude<ProjectLayout, "auto">, string> = {
+  full: "md:col-span-12",
+  wide: "md:col-span-7",
+  narrow: "md:col-span-5",
+  half: "md:col-span-6",
+  centered: "md:col-span-8 md:col-start-3",
+}
 
-const projects: Project[] = [
+export const LAYOUT_LABELS: Record<ProjectLayout, string> = {
+  auto: "Auto (follow site rhythm)",
+  full: "Full width — 12 columns",
+  wide: "Wide — 7 columns",
+  narrow: "Narrow — 5 columns",
+  half: "Half — 6 columns",
+  centered: "Centered — 8 columns",
+}
+
+/** The site's established rhythm, repeated for "auto" layouts. */
+const RHYTHM: Exclude<ProjectLayout, "auto">[] = ["full", "narrow", "wide", "centered", "half", "half"]
+
+export function layoutClass(project: Project, index: number): string {
+  const preset = project.layout === "auto" ? RHYTHM[index % RHYTHM.length] : project.layout
+  return LAYOUT_CLASSES[preset] ?? LAYOUT_CLASSES.full
+}
+
+const stock = (file: string) => `mercury-stock/${file}`
+
+export const defaultProjects: Project[] = [
   {
+    id: "p-nocturne",
     slug: "nocturne",
     title: "Nocturne",
     client: "Maison Halden",
@@ -88,11 +121,10 @@ const projects: Project[] = [
       { role: "Print", name: "Atelier Pressoir" },
     ],
     externalUrl: "https://www.behance.net/",
-    featured: true,
-    order: 1,
-    gridClassName: "md:col-span-12",
+    layout: "full",
   },
   {
+    id: "p-form-follows-weather",
     slug: "form-follows-weather",
     title: "Form Follows Weather",
     client: "Atlas Quarterly",
@@ -114,11 +146,10 @@ const projects: Project[] = [
       { role: "Editor in Chief", name: "Mara Lindqvist" },
       { role: "Design", name: "Elias Marén" },
     ],
-    featured: true,
-    order: 2,
-    gridClassName: "md:col-span-5",
+    layout: "narrow",
   },
   {
+    id: "p-silver-hour",
     slug: "silver-hour",
     title: "Silver Hour",
     client: "Ondine Paris",
@@ -147,11 +178,10 @@ const projects: Project[] = [
       { role: "Art Direction", name: "Elias Marén" },
       { role: "Photography", name: "Inès Vauclair" },
     ],
-    featured: true,
-    order: 3,
-    gridClassName: "md:col-span-7",
+    layout: "wide",
   },
   {
+    id: "p-grotesk-specimen",
     slug: "grotesk-specimen",
     title: "Grotesk Specimen No. 4",
     client: "Kern Foundry",
@@ -175,11 +205,11 @@ const projects: Project[] = [
         caption: "Installation view — Kern Foundry, Zurich",
       },
     ],
-    featured: true,
-    order: 4,
-    gridClassName: "md:col-span-8 md:col-start-3",
+    credits: [],
+    layout: "centered",
   },
   {
+    id: "p-concrete-poems",
     slug: "concrete-poems",
     title: "Concrete Poems",
     client: "Kunsthalle Basel",
@@ -203,11 +233,11 @@ const projects: Project[] = [
         ],
       },
     ],
-    featured: true,
-    order: 5,
-    gridClassName: "md:col-span-6",
+    credits: [],
+    layout: "half",
   },
   {
+    id: "p-object-theory",
     slug: "object-theory",
     title: "Object Theory",
     client: "Ferrum Goods",
@@ -218,7 +248,7 @@ const projects: Project[] = [
     overview:
       "Ferrum Goods makes cast-iron objects for the home. The motion identity reduces the product line to six primitives that assemble, collapse and re-form across launch film, web and social.",
     direction:
-      "A neutral studio set, one key light, and movement timed to the weight of iron — slow to start, decisive to land. Replace the hero with an MP4/WebM to autoplay the film.",
+      "A neutral studio set, one key light, and movement timed to the weight of iron — slow to start, decisive to land.",
     thumbnail: { type: "image", src: stock("adobe-stock-514362591-0b6a7008826b.jpg"), alt: "Minimal geometric scene for product presentation", ratio: "1/1" },
     hero: { type: "image", src: stock("adobe-stock-430163904-7f652b532ff2.jpg"), alt: "White studio with black floor and spotlight", ratio: "16/9" },
     gallery: [
@@ -230,46 +260,41 @@ const projects: Project[] = [
       { role: "3D", name: "Studio Forma" },
       { role: "Sound", name: "Nils Arvo" },
     ],
-    featured: true,
-    order: 6,
-    gridClassName: "md:col-span-6",
-  },
-  {
-    // Hidden example — duplicate this as a starting point. Empty `src` renders a labelled placeholder.
-    slug: "untitled-draft",
-    title: "Untitled Draft",
-    client: "Client Name",
-    year: "2027",
-    category: "Digital Design",
-    services: ["Service"],
-    description: "Short one-line description.",
-    overview: "Project overview.",
-    direction: "Creative direction notes.",
-    thumbnail: { type: "video", src: "", alt: "Placeholder video", ratio: "16/9" },
-    hero: { type: "image", src: "", alt: "Placeholder image", ratio: "16/9" },
-    gallery: [],
-    featured: false,
-    order: 99,
-    hidden: true,
-    gridClassName: "md:col-span-12",
+    layout: "half",
   },
 ]
 
-/** Visible projects, sorted by `order`. */
-export const visibleProjects: Project[] = projects
-  .filter((p) => !p.hidden)
-  .sort((a, b) => a.order - b.order)
-
-export const featuredProjects: Project[] = visibleProjects.filter((p) => p.featured)
-
-export function getProject(slug: string | undefined) {
-  const index = visibleProjects.findIndex((p) => p.slug === slug)
-  if (index === -1) return null
-  const total = visibleProjects.length
+/** Blank template used by Studio → "Add project". Inherits every template automatically. */
+export function blankProject(id: string, slug: string): Project {
   return {
-    project: visibleProjects[index],
+    id,
+    slug,
+    title: "Untitled Project",
+    client: "Client Name",
+    year: String(new Date().getFullYear()),
+    category: "Category",
+    services: [],
+    description: "Short one-line description.",
+    overview: "",
+    direction: "",
+    thumbnail: { type: "image", src: "", alt: "", ratio: "16/9" },
+    hero: { type: "image", src: "", alt: "", ratio: "16/9" },
+    gallery: [],
+    credits: [],
+    hidden: true,
+    layout: "auto",
+  }
+}
+
+/** Find a published project plus its neighbours for prev / next navigation. */
+export function findProject(visible: Project[], slug: string | undefined) {
+  const index = visible.findIndex((p) => p.slug === slug)
+  if (index === -1) return null
+  const total = visible.length
+  return {
+    project: visible[index],
     index,
-    prev: visibleProjects[(index - 1 + total) % total],
-    next: visibleProjects[(index + 1) % total],
+    prev: visible[(index - 1 + total) % total],
+    next: visible[(index + 1) % total],
   }
 }

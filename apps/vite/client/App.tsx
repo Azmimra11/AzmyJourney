@@ -6,6 +6,8 @@ import Index from "./pages/Index"
 import Project from "./pages/Project"
 import Information from "./pages/Information"
 import Contact from "./pages/Contact"
+import Studio from "./pages/Studio"
+import { Toaster } from "sonner"
 import NotFound from "./pages/NotFound"
 import { SiteHeader } from "./components/SiteHeader"
 import { CustomCursor } from "./components/CustomCursor"
@@ -24,6 +26,7 @@ function AnimatedRoutes() {
         <Route path="/projects/:slug" element={<Project />} />
         <Route path="/information" element={<Information />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/studio" element={<Studio />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
@@ -38,6 +41,7 @@ export default function App() {
         <SiteHeader />
         <AnimatedRoutes />
         <CustomCursor />
+        <Toaster position="bottom-left" />
       </BrowserRouter>
     </ThemeProvider>
   )

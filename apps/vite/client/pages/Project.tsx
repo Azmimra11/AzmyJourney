@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
-import { getProject } from "../content/projects"
+import { findProject } from "../content/projects"
+import { useVisibleProjects } from "../content/projectStore"
 import { PageShell } from "../components/PageShell"
 import { Media } from "../components/Media"
 import { Reveal } from "../components/Reveal"
@@ -12,7 +13,8 @@ import NotFound from "./NotFound"
 
 export default function Project() {
   const { slug } = useParams()
-  const data = getProject(slug)
+  const visibleProjects = useVisibleProjects()
+  const data = findProject(visibleProjects, slug)
   if (!data) return <NotFound />
   const { project, index, prev, next } = data
 
@@ -62,7 +64,7 @@ export default function Project() {
                   <dt className="text-label uppercase text-muted-foreground" data-oid="701650f49d">Category</dt>
                   <dd className="text-[16px] font-medium tracking-[-0.01em]" data-oid="d0a5ac8b32">{project.category}</dd>
                 </div>
-                <div data-oid="558d754c9d" data-oid-text-editable="false" data-oid-text-source="element:dt|expression:c62fe793e217">
+                <div data-oid="558d754c9d" data-oid-text-editable="false" data-oid-text-source="element:dt|expression:16437805f725">
                   <dt className="text-label uppercase text-muted-foreground" data-oid="36ca25e380">Services</dt>
                   {project.services.map((s, i) => (
                     <dd key={i} className="text-[16px] font-medium tracking-[-0.01em]" data-oid="9ab2e8a147" data-oid-shared="true" data-oid-instance-targetable="true">{s}</dd>
