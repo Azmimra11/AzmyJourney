@@ -29,7 +29,7 @@ export function Hero() {
         className="grid grid-cols-2 gap-x-ds-lg gap-y-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:pt-ds-lg" data-oid="1a25e7fd25">
         
         <motion.div variants={riseChild} className="col-span-2 md:col-span-1" data-oid="e6f47344a2">
-          <p className="text-label uppercase text-muted-foreground" data-oid="4a40fdc1eb">Index — Selected work 2021–2026</p>
+          <p className="text-label uppercase text-muted-foreground" data-oid="4a40fdc1eb">{"Index — CREATIVE JOURNEY 2026"}</p>
         </motion.div>
         <motion.div variants={riseChild} className="col-span-2" data-oid="daaf36a134">
           <p className="max-w-[34ch] text-[22px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[28px]" data-oid="4ee0ebdac0">{site.intro}</p>
@@ -39,20 +39,20 @@ export function Hero() {
             <h2 className="text-label uppercase text-muted-foreground" data-oid="6d152a432c">Disciplines</h2>
             <ul className="mt-ds-sm text-[16px] font-medium leading-[1.35] tracking-[-0.01em]" data-oid="34fef0b6ca">
               {site.disciplines.map((d, index) =>
-              <li key={index} data-oid="95c3ee98b6" data-oid-shared="true" data-oid-instance-targetable="true">{d}</li>
+              <li key={index} data-oid="95c3ee98b6" data-oid-shared="true" data-oid-instance-targetable="true" style={index === 4 ? { whiteSpace: "pre-wrap" } : {}}>{index === 0 ? "Branding" : index === 1 ? "Campaign" : index === 4 ? "Motion\nVideography" : d}</li>
               )}
             </ul>
           </div>
         </motion.div>
         <motion.div variants={riseChild} className="md:col-start-1" data-oid="c91cd9612c">
           <h2 className="text-label uppercase text-muted-foreground" data-oid="8646a13462">Based in</h2>
-          <p className="mt-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="ee02342fe4">{site.location}</p>
+          <p className="mt-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="ee02342fe4">{"Bandung, Indonesia"}</p>
         </motion.div>
         <motion.div variants={riseChild} data-oid="8b4ae92629">
           <h2 className="text-label uppercase text-muted-foreground" data-oid="78bbdbf8c7">Status</h2>
-          <p className="mt-ds-sm flex items-center gap-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="05f14f209f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:113c645d40db">
+          <p className="mt-ds-sm flex items-center gap-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="05f14f209f">
             <span className="h-[8px] w-[8px] rounded-full bg-success" aria-hidden="true" data-oid="d14ca3d7a6" />
-            {site.availability.label}
+            {"Ready to Hire"}
           </p>
         </motion.div>
       </motion.div>
