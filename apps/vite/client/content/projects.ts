@@ -33,6 +33,8 @@ export type MediaAsset = {
   /** Poster frame for videos (path or URL). */
   poster?: string
   fit?: "cover" | "contain"
+  /** Per-image display & motion settings (Studio). Absent = site default reveal. */
+  display?: ImageDisplay
 }
 
 export type GalleryBlock =

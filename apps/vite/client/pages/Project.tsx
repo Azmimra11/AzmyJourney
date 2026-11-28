@@ -6,6 +6,7 @@ import { findProject } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
 import { PageShell } from "../components/PageShell"
 import { Media } from "../components/Media"
+import { ProjectImage } from "../components/ProjectImage"
 import { Reveal } from "../components/Reveal"
 import { GalleryBlocks } from "../components/GalleryBlocks"
 import { SiteFooter } from "../components/SiteFooter"
@@ -87,7 +88,12 @@ export default function Project() {
         </motion.div>
 
         <motion.div variants={riseChild} initial="hidden" animate="visible" transition={{ delay: 0.35 }} className="mt-ds-xl px-ds-md md:mt-ds-2xl md:px-[20px]" data-oid="1f964bfb30">
-          <Media media={project.hero} eager scroll="hero" />
+          {project.display ? (
+            // Studio → Hero photo settings (kept at the hero's own proportions).
+            <ProjectImage media={project.hero} display={project.display} ratio={project.hero.ratio || "16/9"} eager />
+          ) : (
+            <Media media={project.hero} eager scroll="hero" />
+          )}
         </motion.div>
 
         <section aria-label="Project information" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="2de415a3b4">

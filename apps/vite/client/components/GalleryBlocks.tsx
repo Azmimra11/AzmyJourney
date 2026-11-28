@@ -1,6 +1,16 @@
-import type { GalleryBlock } from "../content/projects"
+import type { GalleryBlock, MediaAsset } from "../content/projects"
 import { Media } from "./Media"
+import { ProjectImage } from "./ProjectImage"
 import { Reveal } from "./Reveal"
+
+/**
+ * One gallery image. With Studio display settings it renders through ProjectImage at the
+ * image's own aspect ratio (same dimensions as before); otherwise the default scroll reveal.
+ */
+function GalleryMedia({ media, speed }: { media: MediaAsset; speed?: number }) {
+  if (media.display) return <ProjectImage media={media} display={media.display} ratio={media.ratio || "16/9"} />
+  return <Media media={media} scroll="reveal" speed={speed} />
+}
 
 /** Renders a project's gallery blocks — full-bleed, inset, pairs and text plates. */
 export function GalleryBlocks({ blocks }: { blocks: GalleryBlock[] }) {
@@ -18,8 +28,8 @@ export function GalleryBlocks({ blocks }: { blocks: GalleryBlock[] }) {
           return (
             <Reveal key={index} className="px-ds-md md:px-[20px]">
               <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2" data-oid="0e6409162d" data-oid-shared="true">
-                <Media media={block.media[0]} scroll="reveal" speed={0.7} />
-                <Media media={block.media[1]} scroll="reveal" speed={1.3} />
+                <GalleryMedia media={block.media[0]} speed={0.7} />
+                <GalleryMedia media={block.media[1]} speed={1.3} />
               </div>
               {block.caption ? <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="3f61c07edf" data-oid-shared="true">{block.caption}</p> : null}
             </Reveal>
@@ -29,7 +39,7 @@ export function GalleryBlocks({ blocks }: { blocks: GalleryBlock[] }) {
           return (
             <Reveal key={index} className="grid grid-cols-1 px-ds-md md:grid-cols-4 md:px-[20px]">
               <div className="md:col-span-2 md:col-start-2" data-oid="1408fc2fd3" data-oid-shared="true" data-oid-text-editable="false">
-                <Media media={block.media} scroll="reveal" />
+                <GalleryMedia media={block.media} />
                 {block.caption ? <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="db14c8edb9" data-oid-shared="true">{block.caption}</p> : null}
               </div>
             </Reveal>
@@ -37,7 +47,7 @@ export function GalleryBlocks({ blocks }: { blocks: GalleryBlock[] }) {
         }
         return (
           <Reveal key={index} className="px-ds-md md:px-[20px]">
-            <Media media={block.media} scroll="reveal" speed={1.2} />
+            <GalleryMedia media={block.media} speed={1.2} />
             {block.caption ? <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="e44d90aeae" data-oid-shared="true">{block.caption}</p> : null}
           </Reveal>
         )

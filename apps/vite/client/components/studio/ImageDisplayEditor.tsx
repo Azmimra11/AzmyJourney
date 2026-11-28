@@ -1,6 +1,6 @@
-import { useId, useState, type PointerEvent as ReactPointerEvent } from "react"
+import { useId, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react"
 import { Crosshair, Monitor, RotateCcw, Smartphone } from "lucide-react"
-import type { Project } from "../../content/projects"
+import type { MediaAsset } from "../../content/projects"
 import {
   DEFAULT_DISPLAY,
   MOTION_PRESETS,
@@ -19,7 +19,7 @@ import { StudioSection } from "./StudioFields"
 function Slider({ label, value, min, max, step, unit = "", disabled, onChange }: { label: string; value: number; min: number; max: number; step: number; unit?: string; disabled?: boolean; onChange: (v: number) => void }) {
   const id = useId()
   return (
-    <div className="ds-field" data-disabled={disabled} data-oid="89343433b6" data-oid-instance-targetable="true" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" >
+    <div className="ds-field" data-oid="89343433b6" data-oid-instance-targetable="true" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
       <div className="flex items-baseline justify-between gap-ds-sm" data-oid="0da9f0dce6" data-oid-instance-targetable="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         <label htmlFor={id} className="ds-field-label" data-oid="2a4ae2ae04" data-oid-instance-targetable="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{label}</label>
         <output htmlFor={id} className="text-caption tabular-nums text-muted-foreground" data-oid="45dc6a3261" data-oid-instance-targetable="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:aa2d8f587bfb|expression:0df9eea0bad5">
@@ -49,17 +49,46 @@ const EASINGS: { value: MotionEasing; label: string }[] = [
   { value: "none", label: "Linear" },
 ]
 
-export function ImageDisplayEditor({ project, onChange }: { project: Project; onChange: (display: ImageDisplay | undefined) => void }) {
+type EditorProps = {
+  /** Section title (section variant) — e.g. "Hero photo settings". */
+  title?: string
+  description?: ReactNode
+  media: MediaAsset
+  display: ImageDisplay | undefined
+  onChange: (display: ImageDisplay | undefined) => void
+  /** Unique key for radio-group names. */
+  idKey: string
+  /** "inline" renders without the StudioSection frame (used per gallery image). */
+  variant?: "section" | "inline"
+  /** Preview frame ratio. Gallery images pass their own ratio so the preview matches the page. */
+  previewRatio?: string
+}
+
+function Shell({ inline, title, aside, children }: { inline: boolean; title: string; aside: ReactNode; children: ReactNode }) {
+  if (inline) return <div className="flex flex-col gap-ds-md" data-oid="207e10da41" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">{children}</div>
+  return (
+    <StudioSection title={title} aside={aside}>
+      {children}
+    </StudioSection>
+  )
+}
+
+/**
+ * Display mode, fit / focal point, motion and live preview for ONE image.
+ * Used for the project's Hero photo and for every gallery image independently.
+ */
+export function ImageDisplayEditor({ title = "Image display & motion settings", description, media, display, onChange, idKey, variant = "section", previewRatio }: EditorProps) {
   useMediaVersion()
-  const custom = project.display !== undefined
-  const d = resolveDisplay(project.display)
+  const custom = display !== undefined
+  const d = resolveDisplay(display)
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop")
   const set = (patch: Partial<ImageDisplay>) => onChange({ ...d, ...patch })
-  const setMotion = (patch: Partial<MotionSettings>, keepPreset = false) =>
-    onChange({ ...d, motion: { ...d.motion, ...patch, preset: keepPreset ? d.motion.preset : "custom" } })
+  const setMotion = (patch: Partial<MotionSettings>) => onChange({ ...d, motion: { ...d.motion, ...patch, preset: "custom" } })
   const applyPreset = (preset: keyof typeof MOTION_PRESETS) => onChange({ ...d, motion: { preset, ...MOTION_PRESETS[preset] } })
 
-  const thumbSrc = resolveSrc(project.thumbnail.src)
+  const thumbSrc = resolveSrc(media.src)
+  const mediaRatio = media.ratio && media.ratio !== "auto" ? media.ratio : "16/9"
+  const frameRatio = previewRatio ? (previewRatio === "auto" ? "16/9" : previewRatio) : device === "mobile" ? "390/700" : d.mode === "static" || !custom ? "16/9" : "16/8"
 
   const pickFocus = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.type === "pointermove" && e.buttons !== 1) return
@@ -70,82 +99,81 @@ export function ImageDisplayEditor({ project, onChange }: { project: Project; on
   }
 
   return (
-    <StudioSection
-      title="Image display & motion settings"
-      aside={
-        <p className="text-caption text-muted-foreground" data-oid="466d34a7e2" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-          How this project's thumbnail appears on the public Projects page. Settings belong to this project only.
-        </p>
-      }
+    <Shell
+      inline={variant === "inline"}
+      title={title}
+      aside={<p className="text-caption text-muted-foreground" data-oid="7a6b42d002" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">{description ?? "How this image appears on the public site. Settings belong to this image only."}</p>}
     >
-      <div className="flex flex-wrap items-center justify-between gap-ds-sm border border-border p-ds-md" data-oid="3996251b77" data-oid-text-editable="false" data-oid-text-source="element:p|expression:ce29a0687cb0">
-        <p className="text-[14px] font-semibold tracking-[-0.01em]" data-oid="f8db146cd1">
-          {custom ? "Custom display settings are active for this project." : "Using the site's default reveal animation."}
+      <div className="flex flex-wrap items-center justify-between gap-ds-sm border border-border p-ds-md" data-oid="720c3138c8" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:p|expression:ce29a0687cb0">
+        <p className="text-[14px] font-semibold tracking-[-0.01em]" data-oid="de92a71765" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+          {custom ? "Custom display settings are active for this image." : "Using the site's default reveal animation."}
         </p>
         {custom ? (
-          <button type="button" onClick={() => onChange(undefined)} className="ds-button ds-button-secondary" data-oid="4018a849d3">
-            <RotateCcw className="h-[14px] w-[14px]" aria-hidden="true" data-oid="6ad96f5ee9" />
+          <button type="button" onClick={() => onChange(undefined)} className="ds-button ds-button-secondary" data-oid="6948c8ee13" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <RotateCcw className="h-[14px] w-[14px]" aria-hidden="true" data-oid="ee278cdc39" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
             Reset to site default
           </button>
         ) : (
-          <button type="button" onClick={() => onChange({ ...DEFAULT_DISPLAY })} className="ds-button ds-button-primary" data-oid="5f9fea5901">
+          <button type="button" onClick={() => onChange({ ...DEFAULT_DISPLAY })} className="ds-button ds-button-primary" data-oid="51dcbd5ca5" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
             Customise this image
           </button>
         )}
       </div>
 
-      <fieldset disabled={!custom} className="flex flex-col gap-ds-lg disabled:pointer-events-none disabled:opacity-40" data-oid="268c365905" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:0b91f27c4efe">
-        {/* 01 — Display mode */}
-        <div className="flex flex-col gap-ds-sm" data-oid="23232f0468">
-          <p className="ds-field-label" data-oid="761e5092b2">Display mode</p>
-          <div role="radiogroup" aria-label="Display mode" className="ds-radio-group grid grid-cols-1 gap-ds-sm md:grid-cols-2" data-oid="49baeb4701">
-            {([
-              { value: "static", title: "Static fullscreen", text: "No animation. Fills the full screen width and height; the image stays perfectly still while scrolling." },
-              { value: "motion", title: "Subtle motion", text: "Gentle zoom, parallax and vertical drift tied to scroll. Edges are protected so nothing important is hidden." },
-            ] as { value: DisplayMode; title: string; text: string }[]).map((option) => (
-              <label key={option.value} className="ds-radio flex cursor-pointer items-start gap-ds-sm border border-border p-ds-md has-[:checked]:border-foreground" data-oid="0a9aff6c7a" data-oid-shared="true">
-                <input type="radio" name={`mode-${project.id}`} checked={d.mode === option.value} onChange={() => set({ mode: option.value })} className="mt-[3px]" data-oid="9341915f4d" data-oid-shared="true" />
-                <span className="flex flex-col gap-ds-xs" data-oid="3c4e8cc9ba" data-oid-shared="true">
-                  <span className="text-[15px] font-semibold tracking-[-0.01em]" data-oid="b020916341" data-oid-shared="true">{option.title}</span>
-                  <span className="text-caption text-muted-foreground" data-oid="f758fed5b6" data-oid-shared="true">{option.text}</span>
-                </span>
-              </label>
-            ))}
+      <fieldset disabled={!custom} className="flex flex-col gap-ds-lg disabled:pointer-events-none disabled:opacity-40" data-oid="7ef2db879c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:2a90fd55f497">
+        {/* Display mode */}
+        <div className="flex flex-col gap-ds-sm" data-oid="59d6582595" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+          <p className="ds-field-label" data-oid="dcda4ad8a9" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Display mode</p>
+          <div role="radiogroup" aria-label="Display mode" className="ds-radio-group grid grid-cols-1 gap-ds-sm md:grid-cols-2" data-oid="8f9e254625" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <label className="ds-radio flex cursor-pointer items-start gap-ds-sm border border-border p-ds-md has-[:checked]:border-foreground" data-oid="c73f21740c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <input type="radio" name={`mode-${idKey}`} checked={d.mode === "static"} onChange={() => set({ mode: "static" as DisplayMode })} className="mt-[3px]" data-oid="de34c9a6b4" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
+              <span className="flex flex-col gap-ds-xs" data-oid="8b3a425abe" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+                <span className="text-[15px] font-semibold tracking-[-0.01em]" data-oid="73019a9412" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Static</span>
+                <span className="text-caption text-muted-foreground" data-oid="18c730f2df" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">No animation. The image stays perfectly still while scrolling.</span>
+              </span>
+            </label>
+            <label className="ds-radio flex cursor-pointer items-start gap-ds-sm border border-border p-ds-md has-[:checked]:border-foreground" data-oid="5bb792a57f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <input type="radio" name={`mode-${idKey}`} checked={d.mode === "motion"} onChange={() => set({ mode: "motion" as DisplayMode })} className="mt-[3px]" data-oid="27730113fb" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
+              <span className="flex flex-col gap-ds-xs" data-oid="82a50b0c83" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+                <span className="text-[15px] font-semibold tracking-[-0.01em]" data-oid="749c70056e" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Subtle motion</span>
+                <span className="text-caption text-muted-foreground" data-oid="5c3ab98d58" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Gentle zoom, parallax and drift tied to scroll. Edges are protected so nothing important is hidden.</span>
+              </span>
+            </label>
           </div>
         </div>
 
-        {/* 02 — Fit + focal point */}
-        <div className="grid grid-cols-1 gap-ds-lg xl:grid-cols-[minmax(0,1fr)_280px]" data-oid="7c73284be9">
-          <div className="flex flex-col gap-ds-md" data-oid="5c7bd1fd31">
-            <div className="flex flex-col gap-ds-sm" data-oid="99de7e438b">
-              <p className="ds-field-label" data-oid="684a5c740a">Image fit</p>
-              <div role="radiogroup" aria-label="Image fit" className="ds-radio-group grid grid-cols-1 gap-ds-sm md:grid-cols-3" data-oid="aeeea0206f">
+        {/* Fit + focal point */}
+        <div className="grid grid-cols-1 gap-ds-lg xl:grid-cols-[minmax(0,1fr)_260px]" data-oid="1796ea649c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+          <div className="flex flex-col gap-ds-md" data-oid="bba77208ff" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <div className="flex flex-col gap-ds-sm" data-oid="12080f59a7" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <p className="ds-field-label" data-oid="708ec112ac" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Image fit</p>
+              <div role="radiogroup" aria-label="Image fit" className="ds-radio-group grid grid-cols-1 gap-ds-sm md:grid-cols-3" data-oid="b6f1eb3231" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
                 {([
                   { value: "contain", title: "Contain", text: "Whole image, never cropped." },
                   { value: "cover", title: "Cover", text: "Fills the frame; crops only when needed." },
                   { value: "custom", title: "Custom", text: "Set focal point and scale yourself." },
                 ] as { value: DisplayFit; title: string; text: string }[]).map((option) => (
-                  <label key={option.value} className="ds-radio flex cursor-pointer items-start gap-ds-sm border border-border p-ds-sm has-[:checked]:border-foreground" data-oid="b9f314877f" data-oid-shared="true">
-                    <input type="radio" name={`fit-${project.id}`} checked={d.fit === option.value} onChange={() => set({ fit: option.value })} className="mt-[3px]" data-oid="3b5a3651b0" data-oid-shared="true" />
-                    <span className="flex flex-col" data-oid="ec880bec31" data-oid-shared="true">
-                      <span className="text-[14px] font-semibold tracking-[-0.01em]" data-oid="2c4e0e62a4" data-oid-shared="true">{option.title}</span>
-                      <span className="text-caption text-muted-foreground" data-oid="aa8ec1e66e" data-oid-shared="true">{option.text}</span>
+                  <label key={option.value} className="ds-radio flex cursor-pointer items-start gap-ds-sm border border-border p-ds-sm has-[:checked]:border-foreground" data-oid="9e02778de5" data-oid-shared="true">
+                    <input type="radio" name={`fit-${idKey}`} checked={d.fit === option.value} onChange={() => set({ fit: option.value })} className="mt-[3px]" data-oid="b03adaf2b3" data-oid-shared="true" />
+                    <span className="flex flex-col" data-oid="e50d6488ac" data-oid-shared="true">
+                      <span className="text-[14px] font-semibold tracking-[-0.01em]" data-oid="471d12d412" data-oid-shared="true">{option.title}</span>
+                      <span className="text-caption text-muted-foreground" data-oid="433a926389" data-oid-shared="true">{option.text}</span>
                     </span>
                   </label>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-ds-md md:grid-cols-3" data-oid="c5ac77ea17">
+            <div className="grid grid-cols-1 gap-ds-md md:grid-cols-3" data-oid="2177e99717" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
               <Slider label="Horizontal position" value={d.focusX} min={0} max={100} step={1} unit="%" onChange={(focusX) => set({ focusX })} />
               <Slider label="Vertical position" value={d.focusY} min={0} max={100} step={1} unit="%" onChange={(focusY) => set({ focusY })} />
               <Slider label="Image scale" value={d.scale} min={1} max={2} step={0.01} unit="×" disabled={d.fit !== "custom"} onChange={(scale) => set({ scale })} />
             </div>
-            <p className="text-caption text-muted-foreground" data-oid="76a0fefdac">Position works with every fit; scale applies to Custom. Drag on the image to place the focal point.</p>
+            <p className="text-caption text-muted-foreground" data-oid="3f6e017f2d" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Position works with every fit; scale applies to Custom. Drag on the image to place the focal point.</p>
           </div>
 
-          <div className="flex flex-col gap-ds-xs" data-oid="df8be8b815">
-            <p className="ds-field-label flex items-center gap-ds-xs" data-oid="b501da2d5e">
-              <Crosshair className="h-[12px] w-[12px]" aria-hidden="true" data-oid="f372b3a7b2" />
+          <div className="flex flex-col gap-ds-xs" data-oid="7181b359cd" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <p className="ds-field-label flex items-center gap-ds-xs" data-oid="629e5442a9" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <Crosshair className="h-[12px] w-[12px]" aria-hidden="true" data-oid="c8c26dafde" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
               Focal point
             </p>
             <div
@@ -165,90 +193,78 @@ export function ImageDisplayEditor({ project, onChange }: { project: Project; on
                 e.preventDefault()
               }}
               className="relative w-full cursor-crosshair touch-none select-none overflow-hidden border border-border bg-muted"
-              style={{ aspectRatio: project.thumbnail.ratio && project.thumbnail.ratio !== "auto" ? project.thumbnail.ratio : "16/9" }} data-oid="0572ec14fb" data-oid-text-editable="false" data-oid-text-source="expression:ed9d56cc730e|element:span" data-oid-style-dynamic="aspectRatio"
+              style={{ aspectRatio: mediaRatio }} data-oid="c26c061726" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:25e7fead97a6|element:span" data-oid-style-dynamic="aspectRatio"
             >
-              {thumbSrc && project.thumbnail.type === "image" ? <img src={thumbSrc} alt="" draggable={false} className="pointer-events-none h-full w-full object-contain" data-oid="6bf9fb3425" /> : null}
+              {thumbSrc && media.type === "image" ? <img src={thumbSrc} alt="" draggable={false} className="pointer-events-none h-full w-full object-contain" data-oid="720e931a88" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" /> : null}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-foreground/60 outline outline-1 outline-foreground"
-                style={{ left: `${d.focusX}%`, top: `${d.focusY}%` }} data-oid="7c54fe6041" data-oid-style-dynamic="left,top"
+                style={{ left: `${d.focusX}%`, top: `${d.focusY}%` }} data-oid="9eadbc075c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-style-dynamic="left,top"
               />
             </div>
           </div>
         </div>
 
-        {/* 03 — Motion */}
+        {/* Motion */}
         {d.mode === "motion" ? (
-          <div className="flex flex-col gap-ds-md border-t border-border pt-ds-md" data-oid="b68198a33f">
-            <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="7ff11f727d">
-              <p className="ds-field-label" data-oid="bfe87b34ce">Motion settings</p>
-              <div role="group" aria-label="Motion presets" className="flex flex-wrap gap-ds-xs" data-oid="41e1caeef4" data-oid-text-editable="false" data-oid-text-source="expression:dfeffb422ca4|expression:d7d2cc403824">
-                {([
-                  ["very-subtle", "Very subtle"],
-                  ["subtle", "Subtle"],
-                  ["moderate", "Moderate"],
-                ] as const).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={d.motion.preset === value}
-                    onClick={() => applyPreset(value)}
-                    className="border border-border px-ds-sm py-ds-xs text-[13px] font-semibold tracking-[-0.01em] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="c910f3134a" data-oid-shared="true"
-                  >
-                    {label}
-                  </button>
-                ))}
-                {d.motion.preset === "custom" ? <span className="px-ds-sm py-ds-xs text-caption uppercase text-muted-foreground" data-oid="9ea7acd240">Custom</span> : null}
+          <div className="flex flex-col gap-ds-md border-t border-border pt-ds-md" data-oid="ca28e1a008" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="5f89571ff4" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <p className="ds-field-label" data-oid="a703c042bc" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Motion settings</p>
+              <div role="group" aria-label="Motion presets" className="flex flex-wrap gap-ds-xs" data-oid="fd6f5fbffa" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:button|element:button|element:button|expression:d7d2cc403824">
+                <button type="button" aria-pressed={d.motion.preset === "very-subtle"} onClick={() => applyPreset("very-subtle")} className="border border-border px-ds-sm py-ds-xs text-[13px] font-semibold tracking-[-0.01em] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="7d164091b8" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+                  Very subtle
+                </button>
+                <button type="button" aria-pressed={d.motion.preset === "subtle"} onClick={() => applyPreset("subtle")} className="border border-border px-ds-sm py-ds-xs text-[13px] font-semibold tracking-[-0.01em] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="26600a0609" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+                  Subtle
+                </button>
+                <button type="button" aria-pressed={d.motion.preset === "moderate"} onClick={() => applyPreset("moderate")} className="border border-border px-ds-sm py-ds-xs text-[13px] font-semibold tracking-[-0.01em] hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="71d2c22001" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+                  Moderate
+                </button>
+                {d.motion.preset === "custom" ? <span className="px-ds-sm py-ds-xs text-caption uppercase text-muted-foreground" data-oid="7e0d36c12f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Custom</span> : null}
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-ds-md md:grid-cols-3" data-oid="fcc3eeb381">
+            <div className="grid grid-cols-1 gap-ds-md md:grid-cols-3" data-oid="d73fc86e2a" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
               <Slider label="Motion intensity" value={d.motion.intensity} min={0} max={1} step={0.05} onChange={(intensity) => setMotion({ intensity })} />
               <Slider label="Scroll movement (parallax)" value={d.motion.scroll} min={0} max={6} step={0.1} unit="%" onChange={(scroll) => setMotion({ scroll })} />
-              <Slider label="Zoom intensity" value={d.motion.zoom} min={0} max={12} step={0.5} unit="%" onChange={(zoom) => setMotion({ zoom })} />
+              <Slider label="Zoom amount" value={d.motion.zoom} min={0} max={12} step={0.5} unit="%" onChange={(zoom) => setMotion({ zoom })} />
               <Slider label="Vertical movement" value={d.motion.vertical} min={0} max={60} step={1} unit="px" onChange={(vertical) => setMotion({ vertical })} />
               <Slider label="Animation duration (smoothing)" value={d.motion.duration} min={0.2} max={2} step={0.1} unit="s" onChange={(duration) => setMotion({ duration })} />
-              <div className="ds-field" data-oid="15b9ff63e1">
-                <label htmlFor={`ease-${project.id}`} className="ds-field-label" data-oid="f6cc705454">Easing style</label>
-                <select id={`ease-${project.id}`} value={d.motion.easing} onChange={(e) => setMotion({ easing: e.target.value as MotionEasing })} className="ds-input" data-oid="b34f806dc0">
+              <div className="ds-field" data-oid="261d1c9e72" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+                <label htmlFor={`ease-${idKey}`} className="ds-field-label" data-oid="9caa5736cb" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Easing style</label>
+                <select id={`ease-${idKey}`} value={d.motion.easing} onChange={(e) => setMotion({ easing: e.target.value as MotionEasing })} className="ds-input" data-oid="05b318d441" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
                   {EASINGS.map((o) => (
-                    <option key={o.value} value={o.value} data-oid="a889f5a706" data-oid-shared="true">
+                    <option key={o.value} value={o.value} data-oid="a46d79f57a" data-oid-shared="true">
                       {o.label}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
-            <p className="text-caption text-muted-foreground" data-oid="57b2bb3c39">Values are capped to keep motion restrained. With Cover or Custom fit, the image is enlarged just enough to cover the travel, so no edges ever show.</p>
+            <p className="text-caption text-muted-foreground" data-oid="2e096c0c65" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Values are capped to keep motion restrained. With Cover or Custom fit the image is enlarged just enough to cover its travel, so no edges ever show.</p>
           </div>
         ) : null}
       </fieldset>
 
-      {/* 04 — Live preview */}
-      <div className="flex flex-col gap-ds-sm" data-oid="f125d818a7">
-        <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="db7993725b">
-          <p className="ds-field-label" data-oid="61f7d3d2fb" data-oid-text-editable="false" data-oid-text-source="text|expression:58cb91578e7c|text|expression:b1a4b646ce71">Live preview — {custom ? (d.mode === "static" ? "static fullscreen" : "subtle motion (looping)") : "site default"} · {d.fit}</p>
-          <div role="group" aria-label="Preview device" className="flex border border-border" data-oid="2c05f7abfc">
-            <button type="button" aria-pressed={device === "desktop"} aria-label="Desktop" onClick={() => setDevice("desktop")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="ee97d8f95c">
-              <Monitor className="h-[14px] w-[14px]" aria-hidden="true" data-oid="261d1c9e72" />
+      {/* Live preview */}
+      <div className="flex flex-col gap-ds-sm" data-oid="9390964dab" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+        <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="a0bb116e10" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+          <p className="ds-field-label" data-oid="5f36ca2406" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="text|expression:79e66a7e9a55|text|expression:b1a4b646ce71">Live preview — {custom ? (d.mode === "static" ? "static" : "subtle motion (looping)") : "site default"} · {d.fit}</p>
+          <div role="group" aria-label="Preview device" className="flex border border-border" data-oid="eb12147e96" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+            <button type="button" aria-pressed={device === "desktop"} aria-label="Desktop" onClick={() => setDevice("desktop")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="8b0a96815f" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <Monitor className="h-[14px] w-[14px]" aria-hidden="true" data-oid="cc20cd550c" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
             </button>
-            <button type="button" aria-pressed={device === "mobile"} aria-label="Mobile" onClick={() => setDevice("mobile")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="b7791636be">
-              <Smartphone className="h-[14px] w-[14px]" aria-hidden="true" data-oid="06ef315757" />
+            <button type="button" aria-pressed={device === "mobile"} aria-label="Mobile" onClick={() => setDevice("mobile")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="170aa1b30e" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+              <Smartphone className="h-[14px] w-[14px]" aria-hidden="true" data-oid="b76d478411" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" />
             </button>
           </div>
         </div>
-        <div className="flex justify-center border border-border bg-muted p-ds-md" data-oid="0466d6960d">
-          <div
-            data-device={device}
-            className="w-full max-w-[880px] overflow-hidden border border-border bg-background data-[device=mobile]:max-w-[260px]"
-            style={{ aspectRatio: device === "mobile" ? "390/700" : d.mode === "static" || !custom ? "16/9" : "16/8" }} data-oid="83cb8715ed" data-oid-style-dynamic="aspectRatio"
-          >
-            <ProjectImage media={project.thumbnail} display={custom ? d : { ...DEFAULT_DISPLAY, fit: "cover" }} className="h-full" demo={custom} />
+        <div className="flex justify-center border border-border bg-muted p-ds-md" data-oid="3808a99b91" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+          <div data-device={device} className="w-full max-w-[880px] overflow-hidden border border-border bg-background data-[device=mobile]:max-w-[260px]" style={{ aspectRatio: frameRatio }} data-oid="edf0ee9b99" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-style-dynamic="aspectRatio">
+            <ProjectImage media={media} display={custom ? d : { ...DEFAULT_DISPLAY, fit: "cover" }} className="h-full" demo={custom} />
           </div>
         </div>
-        <p className="text-caption text-muted-foreground" data-oid="17c2edd6d3">
-          The preview uses the same renderer as the public site. Motion loops here; on the site it follows scroll. Changes reach the site when you publish.
-        </p>
+        <p className="text-caption text-muted-foreground" data-oid="396fa79330" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">Same renderer as the public site. Motion loops here; on the site it follows scroll. Changes go live when you publish.</p>
       </div>
-    </StudioSection>
+    </Shell>
   )
 }

@@ -7,6 +7,7 @@ import { GalleryEditor } from "./GalleryEditor"
 import { MediaField, SelectField, StudioSection, TextField } from "./StudioFields"
 import { CategoryPicker } from "./StudioKit"
 import { ImageDisplayEditor } from "./ImageDisplayEditor"
+import { GalleryDisplaySettings } from "./GalleryDisplaySettings"
 
 const LAYOUT_OPTIONS = (Object.keys(LAYOUT_LABELS) as ProjectLayout[]).map((value) => ({ value, label: LAYOUT_LABELS[value] }))
 
@@ -158,7 +159,16 @@ export function ProjectEditor({ project }: { project: Project }) {
         <MediaField key={`${project.id}-hero`} label="Hero" media={project.hero} onChange={(hero) => set({ hero })} />
       </StudioSection>
 
-      <ImageDisplayEditor project={project} onChange={(display) => set({ display })} />
+      <ImageDisplayEditor
+        title="Hero photo settings"
+        description="The project's cover image: the thumbnail on the Projects page and the hero at the top of the project page. Independent from gallery images."
+        idKey={`${project.id}-hero`}
+        media={project.thumbnail}
+        display={project.display}
+        onChange={(display) => set({ display })}
+      />
+
+      <GalleryDisplaySettings projectId={project.id} blocks={project.gallery} onChange={(gallery) => set({ gallery })} />
 
       <StudioSection
         title="Gallery"

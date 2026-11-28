@@ -9,6 +9,7 @@ const mediaSchema = z.object({
   ratio: z.string().default("16/9"),
   poster: z.string().optional(),
   fit: z.enum(["cover", "contain"]).optional(),
+  display: z.any().optional(),
 })
 
 const gallerySchema = z.discriminatedUnion("kind", [

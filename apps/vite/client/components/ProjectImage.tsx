@@ -14,6 +14,8 @@ type Props = {
   eager?: boolean
   /** Studio preview: loop the motion on a timer instead of tying it to page scroll. */
   demo?: boolean
+  /** Keep the frame at this aspect ratio (e.g. a gallery image's own "3/2"; "auto" measures the file). */
+  ratio?: string
 }
 
 /**
@@ -24,8 +26,10 @@ type Props = {
  *    show and nothing overflows; motion always stays inside the clipped frame.
  *  - Fit: contain (whole image), cover (fill), custom (focal point + scale).
  */
-export function ProjectImage({ media, display, className, eager = false, demo = false }: Props) {
+export function ProjectImage({ media, display, className, eager = false, demo = false, ratio }: Props) {
   useMediaVersion()
+  const [measured, setMeasured] = useState<string | null>(null)
+  const frameRatio = ratio ? (ratio === "auto" ? (measured ?? "16/9") : ratio) : undefined
   const d = resolveDisplay(display)
   const frameRef = useRef<HTMLDivElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
@@ -108,7 +112,8 @@ export function ProjectImage({ media, display, className, eager = false, demo = 
     <div
       ref={frameRef}
       data-fit={d.fit}
-      className={cn("relative w-full overflow-hidden bg-muted data-[fit=contain]:bg-background", className)} data-oid="88e763b243" data-oid-component-root="true" data-oid-classname-dynamic="true"
+      style={frameRatio ? { aspectRatio: frameRatio } : undefined}
+      className={cn("relative w-full overflow-hidden bg-muted data-[fit=contain]:bg-background", className)} data-oid="88e763b243" data-oid-component-root="true" data-oid-classname-dynamic="true" data-oid-style-dynamic="*"
     >
       {pending ? null : !src || failed ? (
         <div className="absolute inset-0 flex flex-col justify-between border border-border p-ds-md" data-oid="3d58c20bd7">
@@ -128,7 +133,11 @@ export function ProjectImage({ media, display, className, eager = false, demo = 
               preload={eager ? "auto" : "metadata"}
               aria-label={media.alt}
               data-loaded={loaded}
-              onLoadedData={() => setLoaded(true)}
+              onLoadedData={(e) => {
+                const v = e.currentTarget
+                if (ratio === "auto" && v.videoWidth) setMeasured(`${v.videoWidth}/${v.videoHeight}`)
+                setLoaded(true)
+              }}
               onError={() => setFailed(true)}
               className={mediaClass}
               style={mediaStyle} data-oid="cf0908de2c" data-oid-style-dynamic="*" data-oid-classname-dynamic="true"
@@ -140,7 +149,11 @@ export function ProjectImage({ media, display, className, eager = false, demo = 
               loading={eager ? "eager" : "lazy"}
               decoding="async"
               data-loaded={loaded}
-              onLoad={() => setLoaded(true)}
+              onLoad={(e) => {
+                const img = e.currentTarget
+                if (ratio === "auto" && img.naturalWidth) setMeasured(`${img.naturalWidth}/${img.naturalHeight}`)
+                setLoaded(true)
+              }}
               onError={() => setFailed(true)}
               className={mediaClass}
               style={mediaStyle} data-oid="710e2620f2" data-oid-style-dynamic="*" data-oid-classname-dynamic="true"
