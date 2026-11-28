@@ -1,11 +1,14 @@
-import { useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import type { MediaAsset, Project } from "../content/projects"
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 import { Media } from "./Media"
 import { PROJECT_ROW_GRID, ProjectRowCells } from "./ProjectRow"
 
-/** Full-bleed image height by orientation (kept for any full-width media slot). */
+/**
+ * Full-bleed image height by orientation (literal classes for Tailwind).
+ * The image covers its frame from the centre — never stretched.
+ */
 export function chapterHeight(media: MediaAsset): string {
   const [w, h] = (media.ratio || "").split("/").map(Number)
   const r = w && h ? w / h : 16 / 9
@@ -14,135 +17,116 @@ export function chapterHeight(media: MediaAsset): string {
   return "max-h-[80vh] md:max-h-none md:h-[72vh]"
 }
 
-/** Vertical offset between stacked thumbnails, so earlier previews peek out above later ones. */
-const PEEK = 10
-
 /**
- * PROJECTS — two independent layers.
+ * PERSISTENT INDEX STACK (reference behaviour)
  *
- * LAYER A · Project index
- *   One contiguous list of rows in normal document flow (title · category · year · number).
- *   Solid backgrounds, never sticky, never transformed, never collapsed.
+ *   [sticky index row] + [full-width preview] per project, all siblings in one
+ *   container. As you scroll, each row docks under the header directly beneath
+ *   the previous one, so the visited projects build up into a stacked index while
+ *   the next preview scrolls up underneath it. Scrolling up undocks them in reverse.
  *
- * LAYER B · Thumbnail previews
- *   Full-width preview panels, one per project, in the same order. Only these
- *   are sticky and animated: each panel pins under the header and the next one
- *   slides over it while the previous settles back (scale + dim). At the end of
- *   the stack — the hand-off into Contact — the pinned previews fold away together.
- *   Everything is scrubbed to scroll, so it reverses exactly when scrolling up.
- *   The preview layer sits below the index (z-order) and never affects its layout.
+ *  - Rows: full-width, solid background, fixed height, one shared 4-column grid.
+ *    They sit above every preview in z-order, so a title can never be covered.
+ *  - Every docked row has its own slot. If the viewport can't hold all rows,
+ *    projects are grouped: a group's rows leave together before the next group
+ *    docks, so rows never share a slot or overlap.
+ *  - Previews: full-width, normal flow, clip-path reveal on entry (existing).
+ *    They simply pass under the docked rows — no collapse, no compression.
  */
+const ROW_DESKTOP = 48
+const ROW_MOBILE = 44
+
+function useMaxStack() {
+  const compute = () => {
+    if (typeof window === "undefined") return 12
+    const mobile = window.innerWidth < 768
+    const row = mobile ? ROW_MOBILE : ROW_DESKTOP
+    return Math.max(2, Math.floor((window.innerHeight * (mobile ? 0.4 : 0.5)) / row))
+  }
+  const [max, setMax] = useState(compute)
+  useEffect(() => {
+    const onResize = () => setMax(compute())
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
+  }, [])
+  return max
+}
+
 export function ProjectStack({ projects, numbers }: { projects: Project[]; numbers?: Map<string, string> }) {
-  const stackRef = useRef<HTMLDivElement>(null)
-  const numberOf = (project: Project, index: number) => numbers?.get(project.id) ?? String(index + 1).padStart(2, "0")
+  const ref = useRef<HTMLDivElement>(null)
+  const maxStack = useMaxStack()
+  const groups = useMemo(() => {
+    const out: Project[][] = []
+    for (let i = 0; i < projects.length; i += maxStack) out.push(projects.slice(i, i + maxStack))
+    return out
+  }, [projects, maxStack])
 
+  // Row title settles from a slightly enlarged state as it travels to its dock (scrubbed, reversible).
   useScrollMotion(
-    stackRef,
+    ref,
     ({ root, intensity }) => {
-      const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-thumb-panel]"))
-      const inners = panels.map((p) => p.querySelector<HTMLElement>("[data-thumb-inner]"))
-
-      // Each preview settles back as the next one slides over it.
-      panels.forEach((panel, i) => {
-        const inner = inners[i]
-        const next = panels[i + 1]
-        if (!inner || !next) return
-        gsap.fromTo(
-          inner,
-          { scale: 1, opacity: 1 },
-          {
-            scale: 1 - 0.05 * intensity,
-            opacity: 0.55,
-            ease: "none",
-            scrollTrigger: {
-              trigger: next,
-              start: "top bottom",
-              end: () => `top ${parseFloat(getComputedStyle(next).top) || 0}px`,
-              scrub: SCRUB,
-              invalidateOnRefresh: true,
-            },
+      root.querySelectorAll<HTMLElement>("[data-stack-row]").forEach((row) => {
+        const anchor = row.previousElementSibling as HTMLElement | null
+        const title = row.querySelector<HTMLElement>("[data-stack-title]")
+        const meta = row.querySelectorAll<HTMLElement>("[data-stack-meta]")
+        if (!anchor) return
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: anchor,
+            start: "top 92%",
+            end: () => `top ${parseFloat(getComputedStyle(row).top) || 0}px`,
+            scrub: SCRUB,
+            invalidateOnRefresh: true,
           },
-        )
+        })
+        if (title) tl.fromTo(title, { scale: 1 + 0.25 * intensity }, { scale: 1 }, 0)
+        if (meta.length) tl.fromTo(meta, { opacity: 0.25 }, { opacity: 1 }, 0)
       })
-
-      // Hand-off into Contact: the whole pinned preview stack folds away together.
-      // (Animates the panel wrappers, so it never fights the per-step settle on the inner previews.)
-      if (panels.length) {
-        gsap.fromTo(
-          panels,
-          { scale: 1, yPercent: 0, opacity: 1, transformOrigin: "center top" },
-          {
-            scale: 1 - 0.06 * intensity,
-            yPercent: -6 * intensity,
-            opacity: 0,
-            ease: "power2.in",
-            stagger: { each: 0.02, from: "end" },
-            scrollTrigger: {
-              trigger: root,
-              start: "bottom bottom",
-              end: "bottom 35%",
-              scrub: SCRUB,
-              invalidateOnRefresh: true,
-            },
-          },
-        )
-      }
     },
-    [projects],
+    [projects, maxStack],
   )
 
   return (
-    <div className="relative pt-ds-xl md:pt-ds-2xl" data-oid="6a4b7d35dd" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
-      {/* LAYER A — project index */}
-      <ol aria-label="Project index" className="relative z-20 bg-background px-ds-md md:px-[20px]" data-oid="dbaf924e11" data-oid-text-editable="false" data-oid-text-source="expression:dcc1485b6bac|element:li">
-        {projects.map((project, index) => (
-          <li key={project.id} className="relative bg-background" data-oid="a1ccdba2d2" data-oid-shared="true" data-oid-instance-targetable="true">
-            <Link
-              to={`/projects/${project.slug}`}
-              data-cursor="View project"
-              className={`group h-[44px] border-t border-foreground bg-background transition-colors duration-300 md:h-[48px] ${PROJECT_ROW_GRID}`} data-oid="cbcf0b30bb" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true"
-            >
-              <ProjectRowCells project={project} number={numberOf(project, index)} titleClassName="text-[16px] font-semibold tracking-[-0.02em] transition-opacity duration-300 group-hover:opacity-60" />
-            </Link>
-          </li>
-        ))}
-        <li aria-hidden="true" className="border-t border-foreground" data-oid="910a912892" />
-      </ol>
+    <div ref={ref} className="relative pt-ds-xl [--stack-row:44px] [--stack-top:56px] md:pt-ds-2xl md:[--stack-row:48px] md:[--stack-top:66px]" data-oid="08fb2ca873" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      {groups.map((group, g) => (
+        <div key={`${g}-${group[0]?.id}`} data-stack-group className="relative" data-oid="8d0745e0e3" data-oid-shared="true" data-oid-instance-targetable="true">
+          {group.map((project, slot) => {
+            const index = g * maxStack + slot
+            const number = numbers?.get(project.id) ?? String(index + 1).padStart(2, "0")
+            return (
+              <div key={project.id} className="contents" data-oid="06fabbe334" data-oid-shared="true" data-oid-instance-targetable="true">
+                <div data-stack-anchor aria-hidden="true" className="h-0" data-oid="adbd7dd9be" data-oid-shared="true" data-oid-instance-targetable="true" />
+                {/* Index row — full-width opaque sticky bar; docks into its own slot. */}
+                <div
+                  data-stack-row
+                  className="sticky bg-background px-ds-md md:px-[20px]"
+                  style={{ top: `calc(var(--stack-top) + ${slot} * var(--stack-row))`, zIndex: 20 + slot }} data-oid="f310988c94" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="top,zIndex"
+                >
+                  <Link to={`/projects/${project.slug}`} data-cursor="View project" className={`group h-[44px] border-t border-foreground bg-background md:h-[48px] ${PROJECT_ROW_GRID}`} data-oid="f0e9f72e49" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true">
+                    <ProjectRowCells project={project} number={number} titleClassName="text-[16px] font-semibold tracking-[-0.02em]" />
+                  </Link>
+                </div>
 
-      {/* LAYER B — thumbnail previews (the only stacking / sticky / animated elements) */}
-      <div ref={stackRef} className="relative z-0 mt-ds-xl md:mt-ds-2xl [--stack-top:56px] md:[--stack-top:66px]" data-oid="2be6b02584" data-oid-text-editable="false" data-oid-text-source="expression:48c0bed7ab8d|element:div">
-        {projects.map((project, index) => (
-          <div
-            key={project.id}
-            data-thumb-panel
-            className="sticky h-[calc(100vh-var(--stack-top)-120px)] min-h-[320px] pb-ds-md"
-            style={{ top: `calc(var(--stack-top) + ${Math.min(index, 11) * PEEK}px)`, zIndex: index + 1 }} data-oid="00e5a64b2f" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="top,zIndex"
-          >
-            <Link
-              to={`/projects/${project.slug}`}
-              data-cursor="View project"
-              data-thumb-inner
-              aria-label={`View ${project.title}`}
-              className="group flex h-full origin-top flex-col bg-background will-change-transform" data-oid="8e0f6af154" data-oid-shared="true" data-oid-instance-targetable="true"
-            >
-              <div className="relative min-h-0 flex-1 overflow-hidden" data-oid="992efc5aab" data-oid-shared="true" data-oid-instance-targetable="true">
-                <Media media={project.thumbnail} className="h-full" eager={index === 0} zoomOnHover />
+                {/* Preview — full width, normal flow, passes beneath the docked rows. */}
+                <div className="relative z-0 pb-ds-2xl pt-ds-sm md:pb-ds-3xl" data-oid="70f424a1a4" data-oid-shared="true" data-oid-instance-targetable="true">
+                  <Link to={`/projects/${project.slug}`} data-cursor="View project" className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground" data-oid="fc1b3f2002" data-oid-shared="true" data-oid-instance-targetable="true">
+                    <Media media={project.thumbnail} className={chapterHeight(project.thumbnail)} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
+                    <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md px-ds-md pt-ds-sm md:px-[20px]" data-oid="7cedd7d55a" data-oid-shared="true" data-oid-instance-targetable="true">
+                      <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="1d56bc69a1" data-oid-shared="true" data-oid-instance-targetable="true">
+                        {project.description}
+                      </p>
+                      <span className="text-label uppercase text-muted-foreground" data-oid="1aac0a909c" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:8a62d78b5474|text|expression:a4a7f38dc583">
+                        {project.category} — {project.year}
+                      </span>
+                    </div>
+                  </Link>
+                </div>
               </div>
-              <div className="grid grid-cols-[auto_1fr_auto] items-baseline gap-ds-md bg-background px-ds-md pt-ds-sm md:px-[20px]" data-oid="21107d298a" data-oid-shared="true" data-oid-instance-targetable="true">
-                <span className="text-label uppercase text-foreground" data-oid="3b7a2b9b30" data-oid-shared="true" data-oid-instance-targetable="true">{`{${numberOf(project, index)}}`}</span>
-                <span className="truncate text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground" data-oid="4be815d945" data-oid-shared="true" data-oid-instance-targetable="true">
-                  {project.description}
-                </span>
-                <span className="text-label uppercase text-muted-foreground" data-oid="07fd1c840b" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:8a62d78b5474|text|expression:a4a7f38dc583">
-                  {project.category} — {project.year}
-                </span>
-              </div>
-            </Link>
-          </div>
-        ))}
-        {/* Holds the completed stack in view briefly before the Contact hand-off. */}
-        <div aria-hidden="true" className="h-[40vh]" data-oid="75f0450ef9" />
-      </div>
+            )
+          })}
+        </div>
+      ))}
     </div>
   )
 }
