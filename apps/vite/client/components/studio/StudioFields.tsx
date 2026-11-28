@@ -1,7 +1,11 @@
 import { useId, useRef, useState, type ReactNode } from "react"
-import { Upload, ScanLine } from "lucide-react"
+import { Upload, ScanLine, Images } from "lucide-react"
 import type { MediaAsset } from "../../content/projects"
-import { detectRatio, readImageFile } from "../../lib/media"
+import { detectRatio } from "../../lib/media"
+import { ACCEPTED_MEDIA, guessFolder, isLibraryRef, storeUpload } from "../../lib/mediaLibrary"
+import { cms } from "../../content/cmsStore"
+import type { MediaRecord } from "../../content/cmsTypes"
+import { MediaPickerDialog, refLabel } from "./MediaPicker"
 import { Media } from "../Media"
 
 type TextFieldProps = {
@@ -84,10 +88,12 @@ type MediaFieldProps = {
  * into the existing frame and the layout stays pixel-identical.
  */
 export function MediaField({ label, media, onChange }: MediaFieldProps) {
+  const isStored = media.src.startsWith("data:") || isLibraryRef(media.src)
+  const [pickerOpen, setPickerOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const [keepFrame, setKeepFrame] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
-  const [draftSrc, setDraftSrc] = useState(media.src.startsWith("data:") ? "" : media.src)
+  const [draftSrc, setDraftSrc] = useState(isStored ? "" : media.src)
   const id = useId()
 
   const set = (patch: Partial<MediaAsset>) => onChange({ ...media, ...patch })
@@ -116,20 +122,20 @@ export function MediaField({ label, media, onChange }: MediaFieldProps) {
 
   const onUpload = async (file: File | undefined) => {
     if (!file) return
-    if (!file.type.startsWith("image/")) {
-      setStatus("Videos can't be stored in the browser — put the file in public/projects/ and paste its path, or paste a hosted MP4/WebM URL.")
-      return
-    }
-    setStatus("Processing upload…")
+    setStatus("Adding to media library…")
     try {
-      const { src, ratio } = await readImageFile(file)
-      setDraftSrc("")
-      if (media.type !== "image") onChange({ ...media, type: "image", src, ratio: keepFrame ? media.ratio : ratio })
-      else await applySrc(src, keepFrame ? undefined : ratio)
-      if (keepFrame) setStatus("Uploaded — cropped into the current frame.")
+      const record = await storeUpload(file, guessFolder(label, file.type))
+      cms.set("media", (list) => [record, ...list])
+      applyRecord(record, "Uploaded to the media library")
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Upload failed")
     }
+  }
+
+  const applyRecord = (record: MediaRecord, verb = "Using library asset") => {
+    setDraftSrc("")
+    onChange({ ...media, type: record.type, src: `media:${record.id}`, ratio: keepFrame || record.ratio === "auto" ? media.ratio : record.ratio })
+    setStatus(keepFrame ? `${verb} — cropped into the current frame.` : `${verb} · ratio ${record.ratio}`)
   }
 
   const remeasure = async () => {
@@ -169,12 +175,12 @@ export function MediaField({ label, media, onChange }: MediaFieldProps) {
         />
         <div className="ds-field md:col-span-2" data-oid="04db23976e">
           <label htmlFor={id} className="ds-field-label" data-oid="adb8fe490a">File path or URL</label>
-          <div className="flex gap-ds-sm" data-oid="c8a2207b6f">
+          <div className="flex gap-ds-sm" data-oid="c8a2207b6f" data-oid-text-editable="false" data-oid-text-source="element:input|element:button|element:button|expression:7561b9188b05|element:input">
             <input
               id={id}
               type="text"
-              value={media.src.startsWith("data:") && !draftSrc ? "" : draftSrc}
-              placeholder={media.src.startsWith("data:") ? "Uploaded image (stored in browser)" : "projects/my-project/hero.jpg or https://…"}
+              value={isStored && !draftSrc ? "" : draftSrc}
+              placeholder={isStored ? `Library: ${refLabel(media.src)}` : "projects/my-project/hero.jpg or https://…"}
               onChange={(e) => setDraftSrc(e.target.value)}
               onBlur={() => void applySrc(draftSrc.trim())}
               onKeyDown={(e) => {
@@ -186,10 +192,15 @@ export function MediaField({ label, media, onChange }: MediaFieldProps) {
               <Upload className="h-[14px] w-[14px]" aria-hidden="true" data-oid="3e651cba7c" />
               Upload
             </button>
+            <button type="button" onClick={() => setPickerOpen(true)} className="ds-button ds-button-secondary shrink-0" data-oid="8106d6e12b">
+              <Images className="h-[14px] w-[14px]" aria-hidden="true" data-oid="41240f78f3" />
+              Library
+            </button>
+            {pickerOpen ? <MediaPickerDialog folder={guessFolder(label)} onClose={() => setPickerOpen(false)} onPick={(record) => applyRecord(record)} /> : null}
             <input
               ref={fileRef}
               type="file"
-              accept="image/*,video/*"
+              accept={ACCEPTED_MEDIA}
               className="hidden"
               onChange={(e) => {
                 void onUpload(e.target.files?.[0])

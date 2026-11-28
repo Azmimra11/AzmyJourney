@@ -1,13 +1,15 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { gsap, useScrollMotion } from "../lib/scrollMotion";
-import { site } from "../content/site";
+import { usePublicDoc } from "../content/cmsStore";
 import { maskChild, riseChild, staggerParent } from "./motion";
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const infoRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLDivElement>(null);
+  const { profile, settings } = usePublicDoc();
+  const available = settings.availability.available;
 
   // Scroll-away: the info grid lifts and dims, the name drifts slower (parallax). Fully reversible.
   useScrollMotion(sectionRef, ({ root, intensity }) => {
@@ -29,31 +31,32 @@ export function Hero() {
         className="grid grid-cols-2 gap-x-ds-lg gap-y-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:pt-ds-lg" data-oid="1a25e7fd25">
         
         <motion.div variants={riseChild} className="col-span-2 md:col-span-1" data-oid="e6f47344a2">
-          <p className="text-label uppercase text-muted-foreground" data-oid="4a40fdc1eb">{"Index — CREATIVE JOURNEY 2026"}</p>
+          <p className="text-label uppercase text-muted-foreground" data-oid="4a40fdc1eb">{settings.heroLabel}</p>
         </motion.div>
         <motion.div variants={riseChild} className="col-span-2" data-oid="daaf36a134">
-          <p className="max-w-[34ch] text-[22px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[28px]" data-oid="4ee0ebdac0">{site.intro}</p>
+          <p className="max-w-[34ch] text-[22px] font-medium leading-[1.2] tracking-[-0.025em] md:text-[28px]" data-oid="4ee0ebdac0">{profile.shortIntro}</p>
         </motion.div>
         <motion.div variants={riseChild} className="col-span-2 flex flex-col gap-ds-lg md:col-span-1" data-oid="5ec67b3125">
           <div data-oid="1de44b3b57">
             <h2 className="text-label uppercase text-muted-foreground" data-oid="6d152a432c">Disciplines</h2>
             <ul className="mt-ds-sm text-[16px] font-medium leading-[1.35] tracking-[-0.01em]" data-oid="34fef0b6ca">
-              {site.disciplines.map((d, index) =>
-              <li key={index} data-oid="95c3ee98b6" data-oid-shared="true" data-oid-instance-targetable="true" style={index === 4 ? { whiteSpace: "pre-wrap" } : {}}>{index === 0 ? "Branding" : index === 1 ? "Campaign" : index === 4 ? "Motion\nVideography" : d}</li>
+              {profile.disciplines.map((d, index) =>
+              <li key={index} data-oid="95c3ee98b6" data-oid-shared="true" data-oid-instance-targetable="true">{d}</li>
               )}
             </ul>
           </div>
         </motion.div>
         <motion.div variants={riseChild} className="md:col-start-1" data-oid="c91cd9612c">
           <h2 className="text-label uppercase text-muted-foreground" data-oid="8646a13462">Based in</h2>
-          <p className="mt-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="ee02342fe4">{"Bandung, Indonesia"}</p>
+          <p className="mt-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="ee02342fe4">{profile.location}</p>
         </motion.div>
-        <motion.div variants={riseChild} data-oid="8b4ae92629">
+        <motion.div variants={riseChild} data-oid="8b4ae92629" data-oid-text-editable="false" data-oid-text-source="element:h2|element:p|expression:61dbd62ea31a">
           <h2 className="text-label uppercase text-muted-foreground" data-oid="78bbdbf8c7">Status</h2>
-          <p className="mt-ds-sm flex items-center gap-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="05f14f209f">
-            <span className="h-[8px] w-[8px] rounded-full bg-success" aria-hidden="true" data-oid="d14ca3d7a6" />
-            {"Ready to Hire"}
+          <p className="mt-ds-sm flex items-center gap-ds-sm text-[16px] font-medium tracking-[-0.01em]" data-oid="05f14f209f" data-oid-text-editable="false" data-oid-text-source="element:span|expression:6e93f70ff90b">
+            <span data-available={available} className="h-[8px] w-[8px] rounded-full bg-muted-foreground data-[available=true]:bg-success" aria-hidden="true" data-oid="d14ca3d7a6" />
+            {settings.availability.label}
           </p>
+          {settings.availability.description ? <p className="mt-ds-xs text-[16px] font-medium tracking-[-0.01em] text-muted-foreground" data-oid="2e7270b6d0">{settings.availability.description}</p> : null}
         </motion.div>
       </motion.div>
 
@@ -67,7 +70,7 @@ export function Hero() {
         <motion.div variants={maskChild} data-oid="7cc64c15e3">
           <h1
             id="hero-title"
-            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={{ fontSize: "250px", textAlign: "center" }}>{"Azmi Ramadhan"}
+            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={{ fontSize: "250px", textAlign: "center" }}>{profile.headline}
 
 
           </h1>

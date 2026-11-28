@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { motion, useMotionValue, useSpring } from "framer-motion"
 import { layoutClass, projectCategories, type Project } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
+import { usePublicDoc } from "../content/cmsStore"
 import { Media } from "./Media"
 import { Reveal } from "./Reveal"
 import { ProjectStack } from "./ProjectStack"
@@ -21,10 +22,16 @@ export function ProjectIndex() {
     () => new Map(visibleProjects.map((p, i) => [p.id, String(i + 1).padStart(2, "0")])),
     [visibleProjects],
   )
-  const categories = useMemo(
-    () => Array.from(new Set(visibleProjects.flatMap((p) => projectCategories(p)))),
-    [visibleProjects],
-  )
+  const { categories: categoryOrder } = usePublicDoc()
+  // Filters follow the order set in Studio → Projects → Categories.
+  const categories = useMemo(() => {
+    const used = Array.from(new Set(visibleProjects.flatMap((p) => projectCategories(p))))
+    const rank = (name: string) => {
+      const i = categoryOrder.findIndex((c) => c.name === name)
+      return i === -1 ? Number.MAX_SAFE_INTEGER : i
+    }
+    return used.sort((a, b) => rank(a) - rank(b))
+  }, [visibleProjects, categoryOrder])
   const activeFilter = filter === "All" || categories.includes(filter) ? filter : "All"
   const shown = useMemo(
     () => (activeFilter === "All" ? visibleProjects : visibleProjects.filter((p) => projectCategories(p).includes(activeFilter))),

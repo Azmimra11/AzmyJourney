@@ -23,7 +23,7 @@ export default function Index() {
       </div>
       <ProjectIndex />
       <ContactSection __mercuryInstanceIndex={1} />
-      <SiteFooter __mercuryInstanceIndex={3} />
+      <SiteFooter />
     </PageShell>);
 
 }

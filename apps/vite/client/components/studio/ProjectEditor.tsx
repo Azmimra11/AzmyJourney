@@ -5,6 +5,7 @@ import { LAYOUT_LABELS, type Project, type ProjectLayout } from "../../content/p
 import { projectActions, slugify, uniqueSlug } from "../../content/projectStore"
 import { GalleryEditor } from "./GalleryEditor"
 import { MediaField, SelectField, StudioSection, TextField } from "./StudioFields"
+import { CategoryPicker } from "./StudioKit"
 
 const LAYOUT_OPTIONS = (Object.keys(LAYOUT_LABELS) as ProjectLayout[]).map((value) => ({ value, label: LAYOUT_LABELS[value] }))
 
@@ -13,7 +14,6 @@ export function ProjectEditor({ project }: { project: Project }) {
   const [slugDraft, setSlugDraft] = useState(project.slug)
   const [servicesDraft, setServicesDraft] = useState(project.services.join("\n"))
   const [rolesDraft, setRolesDraft] = useState((project.roles ?? []).join("\n"))
-  const [categoriesDraft, setCategoriesDraft] = useState((project.categories ?? []).join(", "))
 
   useEffect(() => {
     setSlugDraft(project.slug)
@@ -29,13 +29,13 @@ export function ProjectEditor({ project }: { project: Project }) {
     <div className="flex flex-col gap-ds-xl" data-oid="2ba3390988" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <div className="flex flex-wrap items-end justify-between gap-ds-md" data-oid="74b571fb78">
         <div data-oid="560e62ef40">
-          <p className="text-label uppercase text-muted-foreground" data-oid="f14a8879ca">{project.hidden ? "Draft — hidden from site" : "Published"}</p>
+          <p className="text-label uppercase text-muted-foreground" data-oid="f14a8879ca">{project.hidden ? "Hidden — not shown on the site" : "Visible once changes are published"}</p>
           <h2 className="mt-ds-xs text-[40px] font-semibold leading-[0.95] tracking-[-0.045em] md:text-[56px]" data-oid="e16545e6a8">{project.title || "Untitled"}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-ds-sm" data-oid="582bc9024b" data-oid-text-editable="false" data-oid-text-source="element:label|expression:0c2a38d6a978">
           <label className="ds-button ds-button-secondary cursor-pointer" data-oid="b83de5177f">
             <input type="checkbox" checked={!project.hidden} onChange={(e) => set({ hidden: !e.target.checked })} data-oid="1306212bce" />
-            Published
+            Show on site
           </label>
           {!project.hidden ? (
             <Link to={`/projects/${project.slug}`} className="ds-button ds-button-primary" data-oid="093109bc54">
@@ -76,15 +76,7 @@ export function ProjectEditor({ project }: { project: Project }) {
           <TextField label="Year" value={project.year} onChange={(year) => set({ year })} />
           <TextField label="Subtitle" value={project.subtitle ?? ""} onChange={(subtitle) => set({ subtitle: subtitle || undefined })} />
           <TextField label="Category (as displayed)" value={project.category} onChange={(category) => set({ category })} />
-          <TextField
-            label="Filter categories (comma separated)"
-            hint="The project appears under each of these homepage filters. Empty = uses Category."
-            value={categoriesDraft}
-            onChange={(value) => {
-              setCategoriesDraft(value)
-              set({ categories: value.split(",").map((c) => c.trim()).filter(Boolean) })
-            }}
-          />
+          <CategoryPicker selected={project.categories ?? []} onChange={(categories) => set({ categories })} />
           <TextField
             label="Roles (one per line)"
             multiline
@@ -120,14 +112,14 @@ export function ProjectEditor({ project }: { project: Project }) {
           <p className="ds-field-label" data-oid="661567ab41">Credits</p>
           <ul className="flex flex-col gap-ds-sm" data-oid="16f3555b41">
             {project.credits.map((credit, index) => (
-              <li key={index} className="grid grid-cols-[1fr_1fr_auto] items-center gap-ds-sm" data-oid="b4a7d7b56b" data-oid-shared="true" data-oid-instance-targetable="true">
+              <li key={index} className="grid grid-cols-[1fr_1fr_auto] items-center gap-ds-sm" data-oid="b4a7d7b56b" data-oid-shared="true">
                 <input
                   type="text"
                   aria-label="Role"
                   placeholder="Role"
                   value={credit.role}
                   onChange={(e) => set({ credits: project.credits.map((c, i) => (i === index ? { ...c, role: e.target.value } : c)) })}
-                  className="ds-input" data-oid="88ecd06199" data-oid-shared="true" data-oid-instance-targetable="true"
+                  className="ds-input" data-oid="88ecd06199" data-oid-shared="true"
                 />
                 <input
                   type="text"
@@ -135,10 +127,10 @@ export function ProjectEditor({ project }: { project: Project }) {
                   placeholder="Name"
                   value={credit.name}
                   onChange={(e) => set({ credits: project.credits.map((c, i) => (i === index ? { ...c, name: e.target.value } : c)) })}
-                  className="ds-input" data-oid="952e0bc414" data-oid-shared="true" data-oid-instance-targetable="true"
+                  className="ds-input" data-oid="952e0bc414" data-oid-shared="true"
                 />
-                <button type="button" aria-label="Remove credit" onClick={() => set({ credits: project.credits.filter((_, i) => i !== index) })} className="ds-button ds-button-secondary px-ds-sm" data-oid="ea0d6fd7ff" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <Trash2 className="h-[14px] w-[14px]" aria-hidden="true" data-oid="2d91ee54d8" data-oid-shared="true" data-oid-instance-targetable="true" />
+                <button type="button" aria-label="Remove credit" onClick={() => set({ credits: project.credits.filter((_, i) => i !== index) })} className="ds-button ds-button-secondary px-ds-sm" data-oid="ea0d6fd7ff" data-oid-shared="true">
+                  <Trash2 className="h-[14px] w-[14px]" aria-hidden="true" data-oid="2d91ee54d8" data-oid-shared="true" />
                 </button>
               </li>
             ))}

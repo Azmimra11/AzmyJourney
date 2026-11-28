@@ -3,6 +3,7 @@ import { useReducedMotion } from "framer-motion"
 import { cn } from "@vibe/ui"
 import type { MediaAsset } from "../content/projects"
 import { resolveSrc, toRatio } from "../lib/media"
+import { isLibraryPending, useMediaVersion } from "../lib/mediaLibrary"
 import { gsap, requestScrollRefresh, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 
 /**
@@ -36,7 +37,10 @@ export function Media({ media, className, eager = false, zoomOnHover = false, sc
   const videoRef = useRef<HTMLVideoElement>(null)
   const reduce = useReducedMotion()
   const fit = media.fit === "contain" ? "object-contain" : "object-cover"
+  useMediaVersion()
   const src = resolveSrc(media.src)
+  // Library files load asynchronously from browser storage — show the neutral frame meanwhile.
+  const pending = !src && isLibraryPending(media.src)
   const poster = media.poster ? resolveSrc(media.poster) : undefined
   const isAuto = !media.ratio || media.ratio === "auto"
   const [measured, setMeasured] = useState<string | null>(null)
@@ -69,7 +73,7 @@ export function Media({ media, className, eager = false, zoomOnHover = false, sc
     return () => observer.disconnect()
   }, [media.type, src, reduce])
 
-  const showPlaceholder = !src || failed
+  const showPlaceholder = (!src && !pending) || failed
 
   // A measured ("auto") ratio changes the box height — re-measure triggers.
   useEffect(() => {
@@ -129,7 +133,7 @@ export function Media({ media, className, eager = false, zoomOnHover = false, sc
         scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
       },
     )
-  }, [scroll, speed, showPlaceholder])
+  }, [scroll, speed, showPlaceholder, pending])
 
   const velocityStyle = scroll ? { transform: "scale(calc(1 + var(--scroll-velocity, 0) * 0.035))" } : undefined
 
@@ -139,7 +143,7 @@ export function Media({ media, className, eager = false, zoomOnHover = false, sc
       className={cn("relative w-full overflow-hidden bg-muted", className)}
       style={{ aspectRatio }} data-oid="0b1e46309c" data-oid-component-root="true" data-oid-style-dynamic="aspectRatio" data-oid-classname-dynamic="true"
     >
-      {showPlaceholder ? (
+      {pending ? null : showPlaceholder ? (
         <div className="absolute inset-0 flex flex-col justify-between border border-border p-ds-md" data-oid="f27b4139a3">
           <span className="text-label uppercase text-muted-foreground" data-oid="edf124017d">
             {media.type === "video" ? "Video placeholder" : "Image placeholder"}

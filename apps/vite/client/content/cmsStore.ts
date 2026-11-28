@@ -1,0 +1,347 @@
+/**
+ * CMS STORE — the single, persistent source of truth for every page.
+ *
+ *  - `published`: what the public site renders.
+ *  - `draft`:     what Studio edits. Changes stay in memory until "Save draft"
+ *                 (persists the draft) or "Publish changes" (persists + goes live).
+ *  - Persisted in localStorage (text) + IndexedDB (media files); syncs across tabs.
+ *  - Studio's live preview iframe (`?preview=draft`) renders the in-memory draft.
+ */
+import { useSyncExternalStore } from "react"
+import type { CmsDoc, MediaRecord } from "./cmsTypes"
+import { createSeed, normalizeDoc } from "./cmsSeed"
+import { collectGarbage, isLibraryRef, libraryId, newMediaId, putFile, setMediaRecords } from "../lib/mediaLibrary"
+
+const STORAGE_KEY = "portfolio.cms.v1"
+
+type Meta = { draftSavedAt: string | null; publishedAt: string | null }
+type Stored = { draft: CmsDoc; published: CmsDoc; meta: Meta }
+
+export type CmsStatus = {
+  /** Edits made in Studio that are not saved yet. */
+  dirty: boolean
+  /** Saved draft differs from the live site. */
+  unpublished: boolean
+  hasStoredContent: boolean
+  draftSavedAt: string | null
+  publishedAt: string | null
+  error: string | null
+}
+
+type Bridge = { getDraft: () => CmsDoc; subscribe: (listener: () => void) => () => void }
+
+declare global {
+  interface Window {
+    __PORTFOLIO_CMS__?: Bridge
+  }
+}
+
+const isBrowser = typeof window !== "undefined"
+
+function readStored(): Stored | null {
+  if (!isBrowser) return null
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<Stored>
+    const published = normalizeDoc(parsed.published)
+    return {
+      published,
+      draft: parsed.draft ? normalizeDoc(parsed.draft) : structuredClone(published),
+      meta: { draftSavedAt: parsed.meta?.draftSavedAt ?? null, publishedAt: parsed.meta?.publishedAt ?? null },
+    }
+  } catch {
+    return null
+  }
+}
+
+const initialStored = readStored()
+let hasStoredContent = initialStored !== null
+let stored: Stored =
+  initialStored ??
+  (() => {
+    const seed = createSeed()
+    return { draft: seed, published: structuredClone(seed), meta: { draftSavedAt: null, publishedAt: null } }
+  })()
+let draft: CmsDoc = stored.draft
+let dirty = false
+let lastError: string | null = null
+let unpublishedCache = JSON.stringify(stored.draft) !== JSON.stringify(stored.published)
+let status: CmsStatus = buildStatus()
+const listeners = new Set<() => void>()
+
+/* ─────────────── preview bridge ─────────────── */
+
+export const isPreviewMode =
+  isBrowser && window.parent !== window && new URLSearchParams(window.location.search).get("preview") === "draft"
+
+let previewDoc: CmsDoc | null = null
+
+function buildStatus(): CmsStatus {
+  return {
+    dirty,
+    unpublished: unpublishedCache,
+    hasStoredContent,
+    draftSavedAt: stored.meta.draftSavedAt,
+    publishedAt: stored.meta.publishedAt,
+    error: lastError,
+  }
+}
+
+function syncMedia() {
+  const all = new Map<string, MediaRecord>()
+  for (const r of stored.published.media) all.set(r.id, r)
+  for (const r of draft.media) all.set(r.id, r)
+  if (previewDoc) for (const r of previewDoc.media) all.set(r.id, r)
+  setMediaRecords(Array.from(all.values()))
+}
+
+function emit() {
+  status = buildStatus()
+  syncMedia()
+  listeners.forEach((l) => {
+    try {
+      l()
+    } catch {
+      listeners.delete(l)
+    }
+  })
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+if (isPreviewMode) {
+  try {
+    const bridge = window.parent.__PORTFOLIO_CMS__
+    if (bridge) {
+      previewDoc = bridge.getDraft()
+      const unsubscribe = bridge.subscribe(() => {
+        previewDoc = bridge.getDraft()
+        emit()
+      })
+      window.addEventListener("pagehide", unsubscribe)
+    }
+  } catch {
+    previewDoc = null
+  }
+} else if (isBrowser) {
+  window.__PORTFOLIO_CMS__ = { getDraft: () => draft, subscribe }
+}
+
+syncMedia()
+
+/* ─────────────── persistence ─────────────── */
+
+function persist(next: Stored): boolean {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    stored = next
+    hasStoredContent = true
+    lastError = null
+    unpublishedCache = JSON.stringify(next.draft) !== JSON.stringify(next.published)
+    return true
+  } catch {
+    lastError = "Browser storage is full — remove unused media or export a backup, then try again."
+    return false
+  }
+}
+
+if (isBrowser && !isPreviewMode) {
+  window.addEventListener("storage", (e) => {
+    if (e.key !== STORAGE_KEY) return
+    const next = readStored()
+    if (!next) return
+    stored = next
+    hasStoredContent = true
+    unpublishedCache = JSON.stringify(next.draft) !== JSON.stringify(next.published)
+    if (!dirty) draft = next.draft
+    emit()
+  })
+  window.addEventListener("beforeunload", (e) => {
+    if (!dirty) return
+    e.preventDefault()
+    e.returnValue = ""
+  })
+}
+
+/* ─────────────── deep helpers ─────────────── */
+
+/** Return a copy of `value` with every string passed through `fn`. */
+export function mapStrings<T>(value: T, fn: (s: string) => string): T {
+  if (typeof value === "string") return fn(value) as T
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn)) as T
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(value)) out[k] = mapStrings(v, fn)
+    return out as T
+  }
+  return value
+}
+
+/** Every path (as readable labels) where `match` returns true for a string value. */
+export function findStringPaths(doc: CmsDoc, match: (s: string) => boolean): string[] {
+  const out: string[] = []
+  const walk = (v: unknown, path: (string | number)[]) => {
+    if (typeof v === "string") {
+      if (match(v)) out.push(describePath(doc, path))
+      return
+    }
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...path, i]))
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, [...path, k])
+  }
+  for (const key of ["settings", "profile", "projects", "contact"] as const) walk(doc[key], [key])
+  return Array.from(new Set(out))
+}
+
+function describePath(doc: CmsDoc, path: (string | number)[]): string {
+  const [root, a, b] = path
+  if (root === "projects" && typeof a === "number") {
+    const title = doc.projects[a]?.title || "Untitled"
+    const slot = b === "gallery" ? "gallery" : String(b ?? "")
+    return `Project “${title}” · ${slot}`
+  }
+  if (root === "profile") return `Profile · ${a === "introImage" ? "introduction image" : String(a)}`
+  if (root === "settings") return `Settings · ${path.slice(1).filter((p) => typeof p === "string").join(" ")}`
+  return path.filter((p) => typeof p === "string").join(" · ")
+}
+
+/** Move inline data-URL images (older uploads) into the media library. */
+async function migrateInlineMedia() {
+  const found = new Map<string, string>()
+  const scan = (s: string) => {
+    if (s.startsWith("data:") && !found.has(s)) found.set(s, "")
+    return s
+  }
+  mapStrings(stored.draft, scan)
+  mapStrings(stored.published, scan)
+  if (found.size === 0) return
+  const records: MediaRecord[] = []
+  for (const dataUrl of found.keys()) {
+    try {
+      const blob = await (await fetch(dataUrl)).blob()
+      const id = newMediaId()
+      await putFile(id, blob)
+      found.set(dataUrl, `media:${id}`)
+      records.push({
+        id,
+        name: `upload-${records.length + 1}.${(blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg")}`,
+        type: blob.type.startsWith("video/") ? "video" : "image",
+        mime: blob.type,
+        size: blob.size,
+        src: "",
+        ratio: "auto",
+        folder: "Other",
+        uploadedAt: new Date().toISOString(),
+      })
+    } catch {
+      found.delete(dataUrl)
+    }
+  }
+  const swap = (s: string) => found.get(s) || s
+  const nextDraft = { ...mapStrings(stored.draft, swap), media: [...records, ...stored.draft.media] }
+  const nextPublished = { ...mapStrings(stored.published, swap), media: [...records, ...stored.published.media] }
+  if (persist({ ...stored, draft: nextDraft, published: nextPublished })) {
+    draft = dirty ? { ...mapStrings(draft, swap), media: [...records, ...draft.media] } : nextDraft
+    emit()
+  }
+}
+
+if (isBrowser && !isPreviewMode) void migrateInlineMedia()
+
+function referencedMediaIds() {
+  const keep = new Set<string>()
+  for (const doc of [stored.draft, stored.published, draft]) {
+    doc.media.forEach((r) => keep.add(r.id))
+    mapStrings(doc, (s) => {
+      if (isLibraryRef(s)) keep.add(libraryId(s))
+      return s
+    })
+  }
+  return keep
+}
+
+/* ─────────────── hooks ─────────────── */
+
+/** Content for public pages: the published site (or the draft inside Studio's preview). */
+export function usePublicDoc(): CmsDoc {
+  return useSyncExternalStore(subscribe, () => previewDoc ?? stored.published, () => stored.published)
+}
+
+/** The working draft edited by Studio. */
+export function useDraft(): CmsDoc {
+  return useSyncExternalStore(subscribe, () => draft, () => draft)
+}
+
+export function useCmsStatus(): CmsStatus {
+  return useSyncExternalStore(subscribe, () => status, () => status)
+}
+
+export function getDraft() {
+  return draft
+}
+
+/* ─────────────── actions ─────────────── */
+
+type Updater<T> = T | ((prev: T) => T)
+
+export const cms = {
+  set<K extends keyof CmsDoc>(key: K, value: Updater<CmsDoc[K]>) {
+    const next = typeof value === "function" ? (value as (prev: CmsDoc[K]) => CmsDoc[K])(draft[key]) : value
+    draft = { ...draft, [key]: next }
+    dirty = true
+    emit()
+  },
+  update(recipe: (doc: CmsDoc) => CmsDoc) {
+    draft = recipe(draft)
+    dirty = true
+    emit()
+  },
+  saveDraft(): boolean {
+    const ok = persist({ ...stored, draft, meta: { ...stored.meta, draftSavedAt: new Date().toISOString() } })
+    if (ok) dirty = false
+    emit()
+    return ok
+  },
+  publish(): boolean {
+    const now = new Date().toISOString()
+    const ok = persist({ draft, published: structuredClone(draft), meta: { draftSavedAt: now, publishedAt: now } })
+    if (ok) {
+      dirty = false
+      void collectGarbage(referencedMediaIds())
+    }
+    emit()
+    return ok
+  },
+  /** Throw away edits made since the last save. */
+  discardUnsaved() {
+    draft = stored.draft
+    dirty = false
+    emit()
+  },
+  /** Load the live site back into the draft (not saved until you save / publish). */
+  revertToPublished() {
+    draft = structuredClone(stored.published)
+    dirty = true
+    emit()
+  },
+  /** Replace the draft with the built-in starter content (not saved until you save / publish). */
+  resetToDefaults() {
+    draft = { ...createSeed(false), media: draft.media }
+    dirty = true
+    emit()
+  },
+  importJson(raw: unknown) {
+    const source = (raw as { content?: unknown })?.content ?? raw
+    draft = normalizeDoc(source)
+    dirty = true
+    emit()
+  },
+  exportJson() {
+    return JSON.stringify({ format: "portfolio-cms", version: 1, exportedAt: new Date().toISOString(), content: draft }, null, 2)
+  },
+}

@@ -51,23 +51,23 @@ export function GalleryEditor({ projectId, blocks, onChange }: Props) {
 
       <ol className="flex flex-col gap-ds-md" data-oid="a8a7e78f03">
         {blocks.map((block, index) => (
-          <li key={`${projectId}-${index}-${block.kind}`} className="flex flex-col gap-ds-md border border-border p-ds-md" data-oid="c833612c9e" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:fe825fa72726">
-            <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="4a28d75ac7" data-oid-shared="true" data-oid-instance-targetable="true">
-              <p className="text-label uppercase" data-oid="1c53d2a7a5" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:aeb1b4ddaa5b|text|expression:631cce000841">
+          <li key={`${projectId}-${index}-${block.kind}`} className="flex flex-col gap-ds-md border border-border p-ds-md" data-oid="c833612c9e" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:fe825fa72726">
+            <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="4a28d75ac7" data-oid-shared="true">
+              <p className="text-label uppercase" data-oid="1c53d2a7a5" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:aeb1b4ddaa5b|text|expression:631cce000841">
                 {String(index + 1).padStart(2, "0")} — {BLOCK_LABELS[block.kind]}
               </p>
-              <div className="flex items-center gap-ds-xs" data-oid="fc50b1eafb" data-oid-shared="true" data-oid-instance-targetable="true">
-                <button type="button" aria-label="Move block up" disabled={index === 0} onClick={() => move(index, -1)} className="ds-button ds-button-secondary px-ds-sm" data-oid="ee07c487e3" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <ArrowUp className="h-[14px] w-[14px]" aria-hidden="true" data-oid="f7b451876d" data-oid-shared="true" data-oid-instance-targetable="true" />
+              <div className="flex items-center gap-ds-xs" data-oid="fc50b1eafb" data-oid-shared="true">
+                <button type="button" aria-label="Move block up" disabled={index === 0} onClick={() => move(index, -1)} className="ds-button ds-button-secondary px-ds-sm" data-oid="ee07c487e3" data-oid-shared="true">
+                  <ArrowUp className="h-[14px] w-[14px]" aria-hidden="true" data-oid="f7b451876d" data-oid-shared="true" />
                 </button>
-                <button type="button" aria-label="Move block down" disabled={index === blocks.length - 1} onClick={() => move(index, 1)} className="ds-button ds-button-secondary px-ds-sm" data-oid="d842ed1b28" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <ArrowDown className="h-[14px] w-[14px]" aria-hidden="true" data-oid="cfda8882c1" data-oid-shared="true" data-oid-instance-targetable="true" />
+                <button type="button" aria-label="Move block down" disabled={index === blocks.length - 1} onClick={() => move(index, 1)} className="ds-button ds-button-secondary px-ds-sm" data-oid="d842ed1b28" data-oid-shared="true">
+                  <ArrowDown className="h-[14px] w-[14px]" aria-hidden="true" data-oid="cfda8882c1" data-oid-shared="true" />
                 </button>
-                <button type="button" aria-label="Duplicate block" onClick={() => duplicate(index)} className="ds-button ds-button-secondary px-ds-sm" data-oid="ac0b12c770" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <Copy className="h-[14px] w-[14px]" aria-hidden="true" data-oid="ee03d3a69f" data-oid-shared="true" data-oid-instance-targetable="true" />
+                <button type="button" aria-label="Duplicate block" onClick={() => duplicate(index)} className="ds-button ds-button-secondary px-ds-sm" data-oid="ac0b12c770" data-oid-shared="true">
+                  <Copy className="h-[14px] w-[14px]" aria-hidden="true" data-oid="ee03d3a69f" data-oid-shared="true" />
                 </button>
-                <button type="button" aria-label="Remove block" onClick={() => remove(index)} className="ds-button ds-button-secondary px-ds-sm" data-oid="b421a13dc3" data-oid-shared="true" data-oid-instance-targetable="true">
-                  <Trash2 className="h-[14px] w-[14px]" aria-hidden="true" data-oid="8ff59d6bed" data-oid-shared="true" data-oid-instance-targetable="true" />
+                <button type="button" aria-label="Remove block" onClick={() => remove(index)} className="ds-button ds-button-secondary px-ds-sm" data-oid="b421a13dc3" data-oid-shared="true">
+                  <Trash2 className="h-[14px] w-[14px]" aria-hidden="true" data-oid="8ff59d6bed" data-oid-shared="true" />
                 </button>
               </div>
             </div>

@@ -1,5 +1,7 @@
 import { useRef } from "react"
-import type { ContactItem, ExperienceItem } from "../content/profile"
+export type ExperienceItem = { position: string; organization: string; date: string; description?: string }
+export type ContactItem = { label: string; value: string; href: string; external?: boolean }
+export type SkillItem = { name: string; group?: string; description?: string }
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 
 /**
@@ -81,7 +83,7 @@ export function ExperienceList({ items }: { items: ExperienceItem[] }) {
   return (
     <ol ref={ref} className="md:col-span-3" data-oid="240768a422" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       {items.map((item, index) => (
-        <li key={`${item.position}-${index}`} data-row="" className="relative grid grid-cols-[40px_1fr] gap-x-ds-md gap-y-ds-xs py-ds-md md:grid-cols-[56px_1.3fr_1fr_auto] md:items-baseline md:gap-x-ds-lg md:py-ds-lg" data-oid="436c719fd2" data-oid-shared="true" data-oid-instance-targetable="true">
+        <li key={`${item.position}-${index}`} data-row="" className="relative grid grid-cols-[40px_1fr] gap-x-ds-md gap-y-ds-xs py-ds-md md:grid-cols-[56px_1.3fr_1fr_auto] md:items-baseline md:gap-x-ds-lg md:py-ds-lg" data-oid="436c719fd2" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|element:span|element:h3|element:p|element:p|expression:5a28a20b600a">
           <span data-line="" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left bg-border" data-oid="3b0c1174c1" data-oid-shared="true" data-oid-instance-targetable="true" />
           <span className="text-label uppercase text-muted-foreground" data-oid="3d7f423b96" data-oid-shared="true" data-oid-instance-targetable="true">{`{${pad(index)}}`}</span>
           <h3 className="text-[20px] font-medium leading-[1.15] tracking-[-0.03em] md:text-[28px]" data-oid="f373829f81" data-oid-shared="true" data-oid-instance-targetable="true">{item.position}</h3>
@@ -89,6 +91,9 @@ export function ExperienceList({ items }: { items: ExperienceItem[] }) {
           <p className="col-start-2 text-label uppercase text-muted-foreground md:col-start-auto md:text-right" data-oid="e6a4c1c93f" data-oid-shared="true" data-oid-instance-targetable="true">
             <time data-oid="e81473dd76" data-oid-shared="true" data-oid-instance-targetable="true">{item.date}</time>
           </p>
+          {item.description ? (
+            <p className="col-start-2 max-w-[60ch] text-[16px] leading-[1.5] tracking-[-0.01em] text-muted-foreground md:col-span-3 md:col-start-2" data-oid="25207cdbb9" data-oid-shared="true">{item.description}</p>
+          ) : null}
         </li>
       ))}
     </ol>
@@ -99,7 +104,7 @@ export function ExperienceList({ items }: { items: ExperienceItem[] }) {
 const SKILL_OFFSETS = ["md:pl-0", "md:pl-[28%]", "md:pl-[12%]", "md:pl-[44%]", "md:pl-[6%]", "md:pl-[34%]", "md:pl-[18%]"]
 
 /** Key skills: oversized stacked words that slide in from alternating sides. */
-export function SkillsList({ skills }: { skills: string[] }) {
+export function SkillsList({ skills }: { skills: SkillItem[] }) {
   const ref = useRef<HTMLUListElement>(null)
 
   useScrollMotion(ref, ({ root, intensity }) => {
@@ -121,11 +126,17 @@ export function SkillsList({ skills }: { skills: string[] }) {
   return (
     <ul ref={ref} className="border-t border-foreground" data-oid="ee890dfcbd" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       {skills.map((skill, index) => (
-        <li key={`${skill}-${index}`} className={`border-b border-border py-ds-sm ${SKILL_OFFSETS[index % SKILL_OFFSETS.length]}`} data-oid="6376992d05" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true">
+        <li key={`${skill.name}-${index}`} className={`border-b border-border py-ds-sm ${SKILL_OFFSETS[index % SKILL_OFFSETS.length]}`} data-oid="6376992d05" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-classname-dynamic="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:16b9e7886b3b">
           <div data-skill="" className="flex items-start gap-ds-sm" data-oid="7811a76e9d" data-oid-shared="true" data-oid-instance-targetable="true">
-            <span className="text-[44px] font-semibold leading-[0.95] tracking-[-0.055em] md:text-[80px] xl:text-[128px]" data-oid="c7e093abc4" data-oid-shared="true" data-oid-instance-targetable="true">{skill}</span>
-            <span className="pt-ds-xs text-label uppercase text-muted-foreground" data-oid="7b09309b22" data-oid-shared="true" data-oid-instance-targetable="true">{`{${pad(index)}}`}</span>
+            <span className="text-[44px] font-semibold leading-[0.95] tracking-[-0.055em] md:text-[80px] xl:text-[128px]" data-oid="c7e093abc4" data-oid-shared="true" data-oid-instance-targetable="true">{skill.name}</span>
+            <span className="flex flex-col gap-ds-xs pt-ds-xs" data-oid="2c2018efa9" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:197011b253be">
+              <span className="text-label uppercase text-muted-foreground" data-oid="7b09309b22" data-oid-shared="true" data-oid-instance-targetable="true">{`{${pad(index)}}`}</span>
+              {skill.group ? <span className="hidden text-caption uppercase text-muted-foreground md:inline" data-oid="61352c3a7c" data-oid-shared="true">{skill.group}</span> : null}
+            </span>
           </div>
+          {skill.description ? (
+            <p className="mt-ds-xs max-w-[48ch] text-[16px] leading-[1.5] tracking-[-0.01em] text-muted-foreground" data-oid="7e6a47df36" data-oid-shared="true">{skill.description}</p>
+          ) : null}
         </li>
       ))}
     </ul>

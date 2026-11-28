@@ -1,8 +1,13 @@
 import { assetPath } from "./assetPath"
+import { isLibraryRef, resolveLibraryRef } from "./mediaLibrary"
 
 /** Turn a stored media reference into a usable URL (public path, full URL or data URL). */
 export function resolveSrc(src: string | undefined): string {
   if (!src) return ""
+  if (isLibraryRef(src)) {
+    const ref = resolveLibraryRef(src)
+    return ref.linked ? resolveSrc(ref.url) : ref.url
+  }
   if (/^(https?:|data:|blob:)/i.test(src)) return src
   if (src.startsWith(import.meta.env.BASE_URL) && import.meta.env.BASE_URL !== "/") return src
   return assetPath(src)

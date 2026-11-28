@@ -1,200 +1,242 @@
-import { useRef, useState } from "react"
-import { ArrowDown, ArrowUp, Copy, Download, Plus, RotateCcw, Trash2, Upload } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
+import { Link, useNavigate, useParams } from "react-router-dom"
+import {
+  ArrowUpRight,
+  Briefcase,
+  Contact as ContactIcon,
+  Eye,
+  EyeOff,
+  FolderKanban,
+  GraduationCap,
+  Images,
+  LayoutDashboard,
+  Menu,
+  Settings,
+  Sparkles,
+  UserRound,
+} from "lucide-react"
 import { toast } from "sonner"
-import { PageShell } from "../components/PageShell"
-import { ProjectEditor } from "../components/studio/ProjectEditor"
-import { parseCollection, projectActions, useAllProjects, useStoreStatus } from "../content/projectStore"
-import { resolveSrc } from "../lib/media"
+import { cms, useCmsStatus, useDraft } from "../content/cmsStore"
+import { formatDateTime } from "../content/cmsInsights"
+import { DashboardPanel } from "../components/studio/DashboardPanel"
+import { ProjectsPanel } from "../components/studio/ProjectsPanel"
+import { ProfilePanel } from "../components/studio/ProfilePanel"
+import { EducationPanel, ExperiencePanel } from "../components/studio/ResumePanels"
+import { SkillsPanel } from "../components/studio/SkillsPanel"
+import { ContactPanel, NavigationPanel } from "../components/studio/ContactNavPanels"
+import { SettingsPanel } from "../components/studio/SettingsPanel"
+import { MediaLibraryPanel } from "../components/studio/MediaLibraryPanel"
+import { PreviewPanel } from "../components/studio/PreviewPanel"
+import { StatusDot } from "../components/studio/StudioKit"
+
+type Section = "dashboard" | "projects" | "profile" | "education" | "experience" | "skills" | "contact" | "navigation" | "settings" | "media"
+
+const SECTION_TITLES: Record<Section, string> = {
+  dashboard: "Dashboard",
+  projects: "Projects",
+  profile: "Profile",
+  education: "Education",
+  experience: "Experience",
+  skills: "Skills",
+  contact: "Contact",
+  navigation: "Navigation",
+  settings: "Settings",
+  media: "Media library",
+}
+
+const DEFAULT_PREVIEW: Record<Section, string> = {
+  dashboard: "/",
+  projects: "/",
+  profile: "/information",
+  education: "/information",
+  experience: "/information",
+  skills: "/information",
+  contact: "/contact",
+  navigation: "/",
+  settings: "/",
+  media: "/",
+}
+
+const NAV_LINK =
+  "flex items-center gap-ds-sm px-ds-sm py-[9px] text-[14px] font-semibold tracking-[-0.01em] text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background"
 
 export default function Studio() {
-  const projects = useAllProjects()
-  const { save, isCustomized } = useStoreStatus()
-  const [selectedId, setSelectedId] = useState<string | null>(projects[0]?.id ?? null)
-  const importRef = useRef<HTMLInputElement>(null)
-  const selected = projects.find((p) => p.id === selectedId) ?? projects[0] ?? null
-  const published = projects.filter((p) => !p.hidden).length
+  const params = useParams()
+  const navigate = useNavigate()
+  const section = (params.section && params.section in SECTION_TITLES ? params.section : "dashboard") as Section
+  const status = useCmsStatus()
+  const { settings } = useDraft()
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewPath, setPreviewPath] = useState(DEFAULT_PREVIEW[section])
+  const [mobileNav, setMobileNav] = useState(false)
 
-  const exportJson = () => {
-    const blob = new Blob([projectActions.exportJson()], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `portfolio-projects-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  useEffect(() => {
+    setPreviewPath(DEFAULT_PREVIEW[section])
+    setMobileNav(false)
+    window.scrollTo(0, 0)
+  }, [section])
 
-  const importJson = async (file: File | undefined) => {
-    if (!file) return
-    try {
-      const list = parseCollection(JSON.parse(await file.text()))
-      projectActions.replaceAll(list)
-      setSelectedId(list[0]?.id ?? null)
-      toast.success(`Imported ${list.length} projects`)
-    } catch {
-      toast.error("That file isn't a valid project export.")
+  const save = useCallback(() => {
+    if (cms.saveDraft()) toast.success("Draft saved — the live site is unchanged.")
+    else toast.error("Couldn't save: browser storage is full.")
+  }, [])
+
+  const publish = useCallback(() => {
+    if (cms.publish()) toast.success("Published — the site now shows your changes.")
+    else toast.error("Couldn't publish: browser storage is full.")
+  }, [])
+
+  // Cmd/Ctrl + S saves the draft.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault()
+        save()
+      }
     }
-  }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [save])
 
-  const remove = (id: string, title: string) => {
-    if (!window.confirm(`Remove “${title}”? This can't be undone (export first to keep a backup).`)) return
-    const index = projects.findIndex((p) => p.id === id)
-    projectActions.remove(id)
-    const fallback = projects[index + 1] ?? projects[index - 1]
-    setSelectedId(fallback?.id ?? null)
-  }
+  const tone = status.dirty || status.unpublished ? "warning" : "success"
+  const statusLabel = status.dirty ? "Unsaved changes" : status.unpublished ? "Draft saved · not live" : "Live · up to date"
+
+  const navItem = (id: Section, label: string, Icon: typeof LayoutDashboard) => (
+    <Link to={id === "dashboard" ? "/studio" : `/studio/${id}`} aria-current={section === id ? "page" : undefined} className={NAV_LINK} data-oid="7d93e389a5" data-oid-component-root="true" data-oid-text-editable="false" data-oid-classname-dynamic="true">
+      <Icon className="h-[16px] w-[16px]" aria-hidden="true" />
+      {label}
+    </Link>
+  )
+
+  const panel = (() => {
+    switch (section) {
+      case "projects":
+        return <ProjectsPanel onSelectProject={(slug) => slug && previewOpen && setPreviewPath(`/projects/${slug}`)} />
+      case "profile":
+        return <ProfilePanel />
+      case "education":
+        return <EducationPanel />
+      case "experience":
+        return <ExperiencePanel />
+      case "skills":
+        return <SkillsPanel />
+      case "contact":
+        return <ContactPanel />
+      case "navigation":
+        return <NavigationPanel />
+      case "settings":
+        return <SettingsPanel />
+      case "media":
+        return <MediaLibraryPanel />
+      default:
+        return <DashboardPanel onSave={save} onPublish={publish} />
+    }
+  })()
 
   return (
-    <PageShell>
-      <div className="px-ds-md pt-ds-xl md:px-[20px] md:pt-ds-2xl" data-oid="1c1f7bee33">
-        <div className="grid grid-cols-1 items-end gap-ds-lg border-t border-foreground pt-ds-md md:grid-cols-4" data-oid="011bfd8572">
-          <div className="md:col-span-2" data-oid="7667f92c56">
-            <p className="text-label uppercase text-muted-foreground" data-oid="15acfa44ed">Studio — Project manager</p>
-            <h1 className="mt-ds-sm text-[56px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[96px]" data-oid="a09bfb6a01">Projects</h1>
-          </div>
-          <div className="flex flex-col gap-ds-xs" data-oid="9a37af4897">
-            <p className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="4ba305d791" data-oid-text-editable="false" data-oid-text-source="expression:c2807535f28e|text|element:span">
-              {published} published <span className="text-muted-foreground" data-oid="5822c12d9e" data-oid-text-editable="false" data-oid-text-source="text|expression:c08a0af31ef3|text">/ {projects.length} total</span>
-            </p>
-            <p className="text-caption text-muted-foreground" data-oid="fcb3872eca">
-              {save.ok ? (isCustomized ? "All changes saved in this browser." : "Showing the built-in default collection.") : save.error}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-ds-sm md:justify-end" data-oid="3e7101e435">
-            <button type="button" onClick={exportJson} className="ds-button ds-button-secondary" data-oid="9883b945ff">
-              <Download className="h-[14px] w-[14px]" aria-hidden="true" data-oid="d84375c875" />
-              Export JSON
-            </button>
-            <button type="button" onClick={() => importRef.current?.click()} className="ds-button ds-button-secondary" data-oid="c74b1b04f9">
-              <Upload className="h-[14px] w-[14px]" aria-hidden="true" data-oid="1d20ea4a68" />
-              Import JSON
-            </button>
-            <input
-              ref={importRef}
-              type="file"
-              accept="application/json,.json"
-              className="hidden"
-              onChange={(e) => {
-                void importJson(e.target.files?.[0])
-                e.target.value = ""
-              }} data-oid="801f782f7c"
-            />
-            <button
-              type="button"
-              disabled={!isCustomized}
-              onClick={() => {
-                if (!window.confirm("Discard all Studio edits and restore the default collection?")) return
-                projectActions.resetToDefaults()
-                setSelectedId(null)
-              }}
-              className="ds-button ds-button-secondary" data-oid="1a4bfa5b61"
-            >
-              <RotateCcw className="h-[14px] w-[14px]" aria-hidden="true" data-oid="68392cf019" />
-              Reset to defaults
-            </button>
-          </div>
+    <div className="min-h-screen bg-background text-foreground" data-oid="18f754550a" data-oid-component-root="true" data-oid-text-editable="false" data-oid-text-source="element:aside|element:div|expression:0165983a1dde|expression:85b7c529fcb3">
+      {/* Sidebar */}
+      <aside
+        data-lenis-prevent
+        data-open={mobileNav}
+        className="fixed inset-y-0 left-0 z-50 hidden w-[248px] flex-col overflow-y-auto border-r border-foreground bg-background data-[open=true]:flex lg:flex" data-oid="76c615c785"
+      >
+        <div className="border-b border-border px-ds-md py-ds-md" data-oid="aaa14794c7">
+          <p className="text-[22px] font-semibold leading-[1] tracking-[-0.04em]" data-oid="2bae8f3e4e">Studio</p>
+          <p className="mt-ds-xs truncate text-caption uppercase text-muted-foreground" data-oid="2ebde045d0">{settings.siteTitle}</p>
         </div>
-
-        <div className="mt-ds-xl grid grid-cols-1 gap-ds-xl lg:grid-cols-4 lg:gap-ds-lg" data-oid="3820c5839a">
-          <aside data-lenis-prevent className="flex flex-col gap-ds-md lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:self-start lg:overflow-y-auto" data-oid="8778a5f153" data-oid-text-editable="false" data-oid-text-source="element:button|element:ul|expression:873811606dbb|element:p">
-            <button
-              type="button"
-              onClick={() => setSelectedId(projectActions.add().id)}
-              className="ds-button ds-button-primary w-full justify-center" data-oid="b5fd7680e2"
-            >
-              <Plus className="h-[14px] w-[14px]" aria-hidden="true" data-oid="d8a2212e85" />
-              Add project
-            </button>
-            <ul role="listbox" aria-label="Projects" className="ds-listbox" data-oid="5ec6594e3a">
-              {projects.map((project, index) => (
-                <li
-                  key={project.id}
-                  role="option"
-                  aria-selected={selected?.id === project.id}
-                  tabIndex={0}
-                  onClick={() => setSelectedId(project.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault()
-                      setSelectedId(project.id)
-                    }
-                  }}
-                  className="ds-listbox-option group flex cursor-pointer items-center gap-ds-sm" data-oid="cd79140da9" data-oid-shared="true" data-oid-instance-targetable="true"
-                >
-                  <div className="h-[40px] w-[40px] shrink-0 overflow-hidden bg-muted" data-oid="4925eccdc6" data-oid-shared="true" data-oid-instance-targetable="true">
-                    {project.thumbnail.src && project.thumbnail.type === "image" ? (
-                      <img src={resolveSrc(project.thumbnail.src)} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.hidden = true }} data-oid="82cf0038d6" data-oid-shared="true" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 flex-1" data-oid="84f4d4d3a7" data-oid-shared="true" data-oid-instance-targetable="true">
-                    <p className="truncate text-[14px] font-semibold tracking-[-0.02em]" data-oid="52b7bafc86" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:aeb1b4ddaa5b|expression:a246fba9f67c">
-                      {String(index + 1).padStart(2, "0")} {project.title || "Untitled"}
-                    </p>
-                    <p className="truncate text-caption uppercase opacity-60" data-oid="2fcf186f1e" data-oid-shared="true" data-oid-instance-targetable="true">{project.hidden ? "Draft" : project.client}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col" data-oid="53b001b115" data-oid-shared="true" data-oid-instance-targetable="true">
-                    <button
-                      type="button"
-                      aria-label={`Move ${project.title} up`}
-                      disabled={index === 0}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        projectActions.move(project.id, -1)
-                      }}
-                      className="p-[2px] opacity-60 hover:opacity-100 disabled:opacity-20" data-oid="59ad90849d" data-oid-shared="true" data-oid-instance-targetable="true"
-                    >
-                      <ArrowUp className="h-[12px] w-[12px]" aria-hidden="true" data-oid="078c7c8794" data-oid-shared="true" data-oid-instance-targetable="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Move ${project.title} down`}
-                      disabled={index === projects.length - 1}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        projectActions.move(project.id, 1)
-                      }}
-                      className="p-[2px] opacity-60 hover:opacity-100 disabled:opacity-20" data-oid="e9df88bd8f" data-oid-shared="true" data-oid-instance-targetable="true"
-                    >
-                      <ArrowDown className="h-[12px] w-[12px]" aria-hidden="true" data-oid="e2e112a77e" data-oid-shared="true" data-oid-instance-targetable="true" />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {selected ? (
-              <div className="grid grid-cols-2 gap-ds-sm" data-oid="ebf2b2a17d">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const copy = projectActions.duplicate(selected.id)
-                    if (copy) setSelectedId(copy.id)
-                  }}
-                  className="ds-button ds-button-secondary justify-center" data-oid="c7231edf98"
-                >
-                  <Copy className="h-[14px] w-[14px]" aria-hidden="true" data-oid="a76d0fe5a2" />
-                  Duplicate
-                </button>
-                <button type="button" onClick={() => remove(selected.id, selected.title)} className="ds-button ds-button-secondary justify-center" data-oid="0311714445">
-                  <Trash2 className="h-[14px] w-[14px]" aria-hidden="true" data-oid="c7c02c5181" />
-                  Remove
-                </button>
-              </div>
-            ) : null}
-            <p className="text-caption text-muted-foreground" data-oid="39de23d7c3">
-              Order here is the order on the site. New and duplicated projects start as drafts — tick “Published” to show them. Edits are saved in this browser; export JSON to back up or move them to another device.
-            </p>
-          </aside>
-
-          <div className="lg:col-span-3" data-oid="307361c5c2">
-            {selected ? (
-              <ProjectEditor key={selected.id} project={selected} />
-            ) : (
-              <p className="border border-dashed border-border p-ds-xl text-muted-foreground" data-oid="8a94d81ead">No projects yet. Use “Add project” to create one.</p>
-            )}
+        <nav aria-label="Studio" className="flex flex-1 flex-col gap-ds-lg px-ds-sm py-ds-md" data-oid="82cd4d8cea">
+          <div className="flex flex-col gap-[2px]" data-oid="9b4c6cfcc0">
+            {navItem("dashboard", "Dashboard", LayoutDashboard)}
           </div>
+          <div className="flex flex-col gap-[2px]" data-oid="fe9bc83e01" data-oid-text-editable="false" data-oid-text-source="element:p|expression:934cc65477ca|expression:f6c5d3c8b6e0|expression:27a7ba92066e|expression:180d925e6f45|expression:f40a70a13578|expression:b0b1e9e6d8d8">
+            <p className="px-ds-sm pb-ds-xs text-caption uppercase text-muted-foreground" data-oid="333ba0bcd6">Content</p>
+            {navItem("projects", "Projects", FolderKanban)}
+            {navItem("profile", "Profile & information", UserRound)}
+            {navItem("education", "Education", GraduationCap)}
+            {navItem("experience", "Experience", Briefcase)}
+            {navItem("skills", "Skills", Sparkles)}
+            {navItem("contact", "Contact & social", ContactIcon)}
+          </div>
+          <div className="flex flex-col gap-[2px]" data-oid="e6cfcbc8b4" data-oid-text-editable="false" data-oid-text-source="element:p|expression:6ea6fe236f96|expression:facd05208a88|expression:0ab605c6ebeb">
+            <p className="px-ds-sm pb-ds-xs text-caption uppercase text-muted-foreground" data-oid="4c6a9928f1">Website</p>
+            {navItem("navigation", "Navigation", Menu)}
+            {navItem("settings", "Settings", Settings)}
+            {navItem("media", "Media library", Images)}
+          </div>
+        </nav>
+        <div className="flex flex-col gap-ds-sm border-t border-border px-ds-md py-ds-md" data-oid="b3a923fbca">
+          <p className="text-caption text-muted-foreground" data-oid="1f3197b3db" data-oid-text-editable="false" data-oid-text-source="text|expression:f8263b272294">Last published {formatDateTime(status.publishedAt)}</p>
+          <Link to="/" className="inline-flex items-center gap-ds-xs text-label uppercase underline-offset-4 hover:underline" data-oid="6b14643771">
+            Exit to site
+            <ArrowUpRight className="h-[12px] w-[12px]" aria-hidden="true" data-oid="e44b3bfe77" />
+          </Link>
+        </div>
+      </aside>
+
+      <div className="lg:pl-[248px]" data-oid="73b8e9c197" data-oid-text-editable="false" data-oid-text-source="element:header|expression:c805edad3d8a|element:div">
+        {/* Top bar */}
+        <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between gap-ds-md border-b border-foreground bg-background/95 px-ds-md backdrop-blur-md lg:px-ds-xl" data-oid="539527cc2a">
+          <div className="flex min-w-0 items-center gap-ds-md" data-oid="e5fdf7f447">
+            <button type="button" aria-label="Open Studio menu" onClick={() => setMobileNav((v) => !v)} className="ds-button ds-button-secondary px-ds-sm lg:hidden" data-oid="de2ba2e08e">
+              <Menu className="h-[14px] w-[14px]" aria-hidden="true" data-oid="950d90bfe6" />
+            </button>
+            <p className="truncate text-[16px] font-semibold tracking-[-0.02em]" data-oid="7af335dc25" data-oid-text-editable="false" data-oid-text-source="element:span|expression:c47231c2ab43">
+              <span className="text-muted-foreground" data-oid="9e93f4ff41">Studio / </span>
+              {SECTION_TITLES[section]}
+            </p>
+            <p className="hidden items-center gap-ds-sm text-label uppercase text-muted-foreground md:flex" role="status" data-oid="2d2a77e4b0" data-oid-text-editable="false">
+              <StatusDot tone={tone} />
+              {statusLabel}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-ds-sm" data-oid="59e2a03832" data-oid-text-editable="false" data-oid-text-source="element:button|expression:8d5913273e2a|element:button|element:button">
+            <button type="button" aria-pressed={previewOpen} onClick={() => setPreviewOpen((v) => !v)} className="ds-button ds-button-secondary aria-pressed:bg-foreground aria-pressed:text-background" data-oid="bd6a0daf2b" data-oid-text-editable="false" data-oid-text-source="expression:344242dc00a5|text">
+              {previewOpen ? <EyeOff className="h-[14px] w-[14px]" aria-hidden="true" data-oid="1ed20921f1" /> : <Eye className="h-[14px] w-[14px]" aria-hidden="true" data-oid="3ddebe6a22" />}
+              Preview
+            </button>
+            {status.dirty ? (
+              <button
+                type="button"
+                onClick={() => window.confirm("Discard all changes since your last save?") && cms.discardUnsaved()}
+                className="ds-button ds-button-secondary hidden md:inline-flex" data-oid="bf4f5b4335"
+              >
+                Discard
+              </button>
+            ) : null}
+            <button type="button" disabled={!status.dirty} onClick={save} className="ds-button ds-button-secondary disabled:opacity-40" title="Save draft (Ctrl/⌘ + S)" data-oid="d141eb4e64">
+              Save draft
+            </button>
+            <button type="button" disabled={!status.dirty && !status.unpublished} onClick={publish} className="ds-button ds-button-primary disabled:opacity-40" data-oid="a50951b847">
+              Publish changes
+            </button>
+          </div>
+        </header>
+
+        {status.error ? <p className="border-b border-destructive bg-background px-ds-xl py-ds-sm text-[14px] font-semibold text-destructive" data-oid="42ea6ae7f2">{status.error}</p> : null}
+
+        <div data-preview={previewOpen} className="grid grid-cols-1 xl:data-[preview=true]:grid-cols-[minmax(0,1fr)_minmax(0,46%)]" data-oid="c8b47c991c" data-oid-text-editable="false" data-oid-text-source="element:main|expression:3819b056ec18">
+          <main className="min-w-0 px-ds-md py-ds-xl lg:px-ds-xl" data-oid="99fa7c6d4a" data-oid-text-editable="false" data-oid-text-source="expression:7040cb72e5b1|element:div">
+            {panel}
+            <div className="h-ds-2xl" data-oid="9f1ed167ac" />
+          </main>
+          {previewOpen ? (
+            <div className="fixed inset-0 top-[64px] z-30 xl:sticky xl:top-[64px] xl:h-[calc(100vh-64px)]" data-oid="801516947d">
+              <PreviewPanel path={previewPath} onPathChange={setPreviewPath} onClose={() => setPreviewOpen(false)} />
+            </div>
+          ) : null}
         </div>
       </div>
-      <div className="h-ds-3xl" data-oid="e81be5b09e" />
-    </PageShell>
+      {mobileNav ? <button type="button" aria-label="Close Studio menu" onClick={() => setMobileNav(false)} className="fixed inset-0 z-40 bg-foreground/30 lg:hidden" data-oid="36252428e4" /> : null}
+      {/* Keeps the section valid when navigating to an unknown /studio/... path */}
+      {params.section && !(params.section in SECTION_TITLES) ? <RedirectHome onGo={() => navigate("/studio", { replace: true })} /> : null}
+    </div>
   )
+}
+
+function RedirectHome({ onGo }: { onGo: () => void }) {
+  useEffect(() => {
+    onGo()
+  }, [onGo])
+  return null
 }
