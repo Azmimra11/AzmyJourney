@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { Link, useParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
@@ -9,18 +10,51 @@ import { Reveal } from "../components/Reveal"
 import { GalleryBlocks } from "../components/GalleryBlocks"
 import { SiteFooter } from "../components/SiteFooter"
 import { maskChild, riseChild, staggerParent } from "../components/motion"
+import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 import NotFound from "./NotFound"
 
 export default function Project() {
   const { slug } = useParams()
   const visibleProjects = useVisibleProjects()
   const data = findProject(visibleProjects, slug)
+  const articleRef = useRef<HTMLElement>(null)
+  const titleRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+
+  useScrollMotion(articleRef, ({ intensity }) => {
+    // Title lifts away faster than the page while the hero takes over.
+    if (titleRef.current) {
+      gsap.to(titleRef.current, {
+        yPercent: -35 * intensity,
+        opacity: 0.2,
+        ease: "none",
+        scrollTrigger: { trigger: titleRef.current, start: "top 15%", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+      })
+    }
+    // Prev / next titles slide in from opposite sides, tied to scroll.
+    const nav = navRef.current
+    if (nav) {
+      nav.querySelectorAll<HTMLElement>("[data-scroll-x]").forEach((el) => {
+        const dir = Number(el.dataset.scrollX) || 1
+        gsap.fromTo(
+          el,
+          { xPercent: 12 * dir * intensity },
+          {
+            xPercent: 0,
+            ease: "power2.out",
+            scrollTrigger: { trigger: nav, start: "top bottom", end: "top 55%", scrub: SCRUB, invalidateOnRefresh: true },
+          },
+        )
+      })
+    }
+  }, [slug, Boolean(data)])
+
   if (!data) return <NotFound />
   const { project, index, prev, next } = data
 
   return (
     <PageShell>
-      <article data-oid="bbcc133bfb">
+      <article ref={articleRef} data-oid="bbcc133bfb">
         <motion.div variants={staggerParent} initial="hidden" animate="visible" className="px-ds-md pt-ds-xl md:px-[20px] md:pt-ds-2xl" data-oid="6bf318f59f">
           <motion.div variants={riseChild} className="grid grid-cols-2 items-baseline gap-ds-lg border-t border-foreground pt-ds-sm md:grid-cols-4" data-oid="30b291e6af">
             <Link to="/#projects" className="flex w-fit items-center gap-ds-xs text-[16px] font-semibold tracking-[-0.02em] transition-opacity duration-200 hover:opacity-50" data-oid="4b5814b005">
@@ -33,7 +67,7 @@ export default function Project() {
               {project.year} — {String(index + 1).padStart(2, "0")}
             </p>
           </motion.div>
-          <div className="mt-ds-2xl overflow-hidden md:mt-ds-3xl" data-oid="474b8421e2">
+          <div ref={titleRef} className="mt-ds-2xl overflow-hidden md:mt-ds-3xl" data-oid="474b8421e2">
             <motion.div variants={maskChild} data-oid="f412feb6ef">
               <h1 className="pb-[0.08em] text-[56px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="5e7f7719cb">{project.title}</h1>
             </motion.div>
@@ -44,7 +78,7 @@ export default function Project() {
         </motion.div>
 
         <motion.div variants={riseChild} initial="hidden" animate="visible" transition={{ delay: 0.35 }} className="mt-ds-xl px-ds-md md:mt-ds-2xl md:px-[20px]" data-oid="1f964bfb30">
-          <Media media={project.hero} eager />
+          <Media media={project.hero} eager scroll="hero" />
         </motion.div>
 
         <section aria-label="Project information" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="2de415a3b4">
@@ -110,13 +144,13 @@ export default function Project() {
           <GalleryBlocks blocks={project.gallery} />
         </div>
 
-        <nav aria-label="More projects" className="mt-ds-2xl grid grid-cols-1 px-ds-md md:mt-ds-3xl md:grid-cols-2 md:px-[20px]" data-oid="13747372de">
+        <nav ref={navRef} aria-label="More projects" className="mt-ds-2xl grid overflow-hidden grid-cols-1 px-ds-md md:mt-ds-3xl md:grid-cols-2 md:px-[20px]" data-oid="13747372de">
           <Link to={`/projects/${prev.slug}`} data-cursor="Previous" className="group flex flex-col gap-ds-sm border-t border-foreground py-ds-lg md:pr-ds-lg" data-oid="0bbdd2ce2a">
             <span className="flex items-center gap-ds-xs text-label uppercase text-muted-foreground" data-oid="44ef739419">
               <ArrowLeft className="h-[14px] w-[14px] transition-transform duration-300 group-hover:-translate-x-[4px]" aria-hidden="true" data-oid="634f267f53" />
               Previous project
             </span>
-            <span className="text-[32px] font-semibold leading-[1] tracking-[-0.045em] transition-opacity duration-300 group-hover:opacity-50 md:text-[64px]" data-oid="5165d57208">{prev.title}</span>
+            <span data-scroll-x="-1" className="text-[32px] font-semibold leading-[1] tracking-[-0.045em] transition-opacity duration-300 group-hover:opacity-50 md:text-[64px]" data-oid="5165d57208">{prev.title}</span>
             <span className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground" data-oid="c51d584186">{prev.client}</span>
           </Link>
           <Link to={`/projects/${next.slug}`} data-cursor="Next" className="group flex flex-col gap-ds-sm border-t border-foreground py-ds-lg md:items-end md:border-l md:pl-ds-lg md:text-right" data-oid="d7962b04e2">
@@ -124,7 +158,7 @@ export default function Project() {
               Next project
               <ArrowRight className="h-[14px] w-[14px] transition-transform duration-300 group-hover:translate-x-[4px]" aria-hidden="true" data-oid="73a323b49f" />
             </span>
-            <span className="text-[32px] font-semibold leading-[1] tracking-[-0.045em] transition-opacity duration-300 group-hover:opacity-50 md:text-[64px]" data-oid="1b3509921a">{next.title}</span>
+            <span data-scroll-x="1" className="text-[32px] font-semibold leading-[1] tracking-[-0.045em] transition-opacity duration-300 group-hover:opacity-50 md:text-[64px]" data-oid="1b3509921a">{next.title}</span>
             <span className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground" data-oid="38ce49a62a">{next.client}</span>
           </Link>
         </nav>

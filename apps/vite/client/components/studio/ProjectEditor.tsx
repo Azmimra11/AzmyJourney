@@ -30,7 +30,7 @@ export function ProjectEditor({ project }: { project: Project }) {
           <p className="text-label uppercase text-muted-foreground" data-oid="f14a8879ca">{project.hidden ? "Draft — hidden from site" : "Published"}</p>
           <h2 className="mt-ds-xs text-[40px] font-semibold leading-[0.95] tracking-[-0.045em] md:text-[56px]" data-oid="e16545e6a8">{project.title || "Untitled"}</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-ds-sm" data-oid="582bc9024b" data-oid-text-editable="false" data-oid-text-source="element:label|expression:b55be2683ec5">
+        <div className="flex flex-wrap items-center gap-ds-sm" data-oid="582bc9024b" data-oid-text-editable="false" data-oid-text-source="element:label|expression:0c2a38d6a978">
           <label className="ds-button ds-button-secondary cursor-pointer" data-oid="b83de5177f">
             <input type="checkbox" checked={!project.hidden} onChange={(e) => set({ hidden: !e.target.checked })} data-oid="1306212bce" />
             Published

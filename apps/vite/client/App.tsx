@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { ThemeProvider } from "next-themes"
 import { AnimatePresence } from "framer-motion"
 import { useLocation } from "react-router-dom"
@@ -11,6 +12,7 @@ import { Toaster } from "sonner"
 import NotFound from "./pages/NotFound"
 import { SiteHeader } from "./components/SiteHeader"
 import { CustomCursor } from "./components/CustomCursor"
+import { requestScrollRefresh, scrollToTarget, startScrollEngine } from "./lib/scrollMotion"
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -18,7 +20,8 @@ function AnimatedRoutes() {
     <AnimatePresence
       mode="wait"
       onExitComplete={() => {
-        if (!window.location.hash) window.scrollTo(0, 0)
+        if (!window.location.hash) scrollToTarget(0, { immediate: true })
+        requestScrollRefresh()
       }}
     >
       <Routes location={location} key={location.pathname}>
@@ -35,6 +38,8 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+  useEffect(() => startScrollEngine(), [])
+
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <BrowserRouter basename={import.meta.env.BASE_URL}>

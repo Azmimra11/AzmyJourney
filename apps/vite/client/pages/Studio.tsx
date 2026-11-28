@@ -96,7 +96,7 @@ export default function Studio() {
         </div>
 
         <div className="mt-ds-xl grid grid-cols-1 gap-ds-xl lg:grid-cols-4 lg:gap-ds-lg" data-oid="3820c5839a">
-          <aside className="flex flex-col gap-ds-md lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:self-start lg:overflow-y-auto" data-oid="8778a5f153" data-oid-text-editable="false" data-oid-text-source="element:button|element:ul|expression:b1f135bc8960|element:p">
+          <aside data-lenis-prevent className="flex flex-col gap-ds-md lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:self-start lg:overflow-y-auto" data-oid="8778a5f153" data-oid-text-editable="false" data-oid-text-source="element:button|element:ul|expression:873811606dbb|element:p">
             <button
               type="button"
               onClick={() => setSelectedId(projectActions.add().id)}

@@ -44,7 +44,7 @@ export function GalleryEditor({ projectId, blocks, onChange }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-ds-md" data-oid="6f876e694c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="expression:29f8ec24b764|element:ol|element:div">
+    <div className="flex flex-col gap-ds-md" data-oid="6f876e694c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="expression:c8b134ddd1fc|element:ol|element:div">
       {blocks.length === 0 ? (
         <p className="border border-dashed border-border p-ds-md text-caption text-muted-foreground" data-oid="be637213f2">No gallery blocks yet. Add one below — it renders with the existing project template and scroll reveals.</p>
       ) : null}

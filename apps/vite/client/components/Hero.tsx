@@ -1,11 +1,28 @@
+import { useRef } from "react"
 import { motion } from "framer-motion"
+import { gsap, useScrollMotion } from "../lib/scrollMotion"
 import { site } from "../content/site"
 import { maskChild, riseChild, staggerParent } from "./motion"
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const infoRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLDivElement>(null)
+
+  // Scroll-away: the info grid lifts and dims, the name drifts slower (parallax). Fully reversible.
+  useScrollMotion(sectionRef, ({ root, intensity }) => {
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+    })
+    tl.to(infoRef.current, { y: -90 * intensity, opacity: 0.15 }, 0)
+    tl.to(nameRef.current, { yPercent: 28 * intensity, xPercent: -2 * intensity }, 0)
+  })
+
   return (
-    <section aria-labelledby="hero-title" className="px-ds-md md:px-[20px]" data-oid="49191c5b28" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <section ref={sectionRef} aria-labelledby="hero-title" className="px-ds-md md:px-[20px]" data-oid="49191c5b28" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       <motion.div
+        ref={infoRef}
         variants={staggerParent}
         initial="hidden"
         animate="visible"
@@ -41,6 +58,7 @@ export function Hero() {
       </motion.div>
 
       <motion.div
+        ref={nameRef}
         variants={staggerParent}
         initial="hidden"
         animate="visible"

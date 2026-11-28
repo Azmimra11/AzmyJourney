@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { motion, useMotionValue, useSpring } from "framer-motion"
 import { layoutClass, type Project } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
 import { Media } from "./Media"
 import { Reveal } from "./Reveal"
+import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 
 type View = "images" | "list"
 
@@ -65,7 +66,7 @@ function ImagesView({ projects: visibleProjects }: { projects: Project[] }) {
                 {project.category} — {project.year}
               </p>
             </div>
-            <Media media={project.thumbnail} eager={index === 0} zoomOnHover />
+            <Media media={project.thumbnail} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
             <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md pt-ds-sm" data-oid="54e3548564" data-oid-shared="true">
               <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="4e7d22a28d" data-oid-shared="true">
                 {project.description}
@@ -87,6 +88,23 @@ function ListView({ projects: visibleProjects }: { projects: Project[] }) {
   const y = useMotionValue(0)
   const sx = useSpring(x, { stiffness: 260, damping: 32 })
   const sy = useSpring(y, { stiffness: 260, damping: 32 })
+  const listRef = useRef<HTMLUListElement>(null)
+
+  // Rows rise in with scroll progress and rewind when scrolling back up.
+  useScrollMotion(listRef, ({ root, intensity }) => {
+    root.querySelectorAll<HTMLElement>(":scope > li").forEach((row) => {
+      gsap.fromTo(
+        row,
+        { opacity: 0, y: 40 * intensity },
+        {
+          opacity: 1,
+          y: 0,
+          ease: "power2.out",
+          scrollTrigger: { trigger: row, start: "top bottom", end: "top 78%", scrub: SCRUB, invalidateOnRefresh: true },
+        },
+      )
+    })
+  }, [visibleProjects])
 
   return (
     <div
@@ -97,7 +115,7 @@ function ListView({ projects: visibleProjects }: { projects: Project[] }) {
       }}
       onPointerLeave={() => setHovered(null)} data-oid="a86eee86e8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true"
     >
-      <ul data-oid="feecaa3ee3">
+      <ul ref={listRef} data-oid="feecaa3ee3">
         {visibleProjects.map((project, index) => (
           <li key={project.id} data-oid="7741686c44" data-oid-shared="true">
             <Link
