@@ -1,13 +1,11 @@
 import { PageShell } from "../components/PageShell"
-import { ContactSection } from "../components/ContactSection"
+import { GlobalContactSection } from "../components/GlobalContactSection"
 import { SiteFooter } from "../components/SiteFooter"
 
 export default function Contact() {
   return (
     <PageShell>
-      <div className="md:-mt-ds-2xl" data-oid="aeeb6a3034">
-        <ContactSection id="contact-page" headingLevel="h1" />
-      </div>
+      <GlobalContactSection headingLevel="h1" />
       <SiteFooter />
     </PageShell>
   )

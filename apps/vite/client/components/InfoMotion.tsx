@@ -163,7 +163,7 @@ export function ContactList({ items }: { items: ContactItem[] }) {
   }, [items])
 
   return (
-    <ul ref={ref} className="md:col-span-3" data-oid="f9c7ac279c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <ul ref={ref} className="md:col-span-3" data-oid="f9c7ac279c" data-oid-component-root="true">
       {items.map((c, index) => (
         <li key={`${c.label}-${index}`} data-contact="" className="grid grid-cols-1 gap-ds-xs border-b border-border py-ds-md md:grid-cols-3 md:items-baseline md:gap-ds-lg" data-oid="7b9f1f43dd" data-oid-shared="true" data-oid-instance-targetable="true">
           <span className="text-label uppercase text-muted-foreground" data-oid="48022e7410" data-oid-shared="true" data-oid-instance-targetable="true">{c.label}</span>

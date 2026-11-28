@@ -38,7 +38,8 @@ export function SiteHeader() {
 
   const goHash = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
-    if (pathname === "/") scrollToId(id);else
+    // Scroll in place when the section exists on this page (e.g. the shared Contact section).
+    if (document.getElementById(id)) scrollToId(id);else
     navigate(`/#${id}`);
   };
 
@@ -67,8 +68,17 @@ export function SiteHeader() {
         </a>);
 
     }
+    const sectionId = item.to === "/contact" ? "contact" : null;
     return (
-      <Link key={item.id} to={item.to} aria-current={pathname === item.to ? "page" : undefined} className={NAV_LINK} data-oid="cc16745765" data-oid-component-root="true" data-oid-classname-dynamic="true">
+      <Link
+        key={item.id}
+        to={item.to}
+        onClick={(e) => {
+          // Contact lives in one shared section on every page — scroll to it instead of reloading a page.
+          if (sectionId && document.getElementById(sectionId)) goHash(e, sectionId);
+        }}
+        aria-current={pathname === item.to ? "page" : undefined}
+        className={NAV_LINK} data-oid="cc16745765" data-oid-component-root="true" data-oid-classname-dynamic="true">
         {label}
       </Link>);
 

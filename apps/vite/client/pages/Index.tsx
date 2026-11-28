@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Hero } from "../components/Hero";
 import { PageShell } from "../components/PageShell";
 import { ProjectIndex } from "../components/ProjectIndex";
-import { ContactSection } from "../components/ContactSection";
+import { GlobalContactSection } from "../components/GlobalContactSection";
 import { SiteFooter } from "../components/SiteFooter";
 import { scrollToId } from "../components/scroll";
 
@@ -22,7 +22,7 @@ export default function Index() {
         <Hero />
       </div>
       <ProjectIndex />
-      <ContactSection __mercuryInstanceIndex={1} />
+      <GlobalContactSection />
       <SiteFooter />
     </PageShell>);
 

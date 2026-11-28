@@ -8,22 +8,20 @@ import { PageShell } from "../components/PageShell";
 import { Media } from "../components/Media";
 import { Reveal } from "../components/Reveal";
 import { SiteFooter } from "../components/SiteFooter";
-import { ContactList, ExperienceList, IntroWords, SkillsList, type ContactItem } from "../components/InfoMotion";
+import { ExperienceList, IntroWords, SkillsList } from "../components/InfoMotion";
+import { GlobalContactSection } from "../components/GlobalContactSection";
 import { maskChild, riseChild, staggerParent } from "../components/motion";
 import { gsap, useScrollMotion } from "../lib/scrollMotion";
 
 export default function Information() {
   const nameRef = useRef<HTMLDivElement>(null);
-  const { profile, contact, education, experience, skills, skillGroups } = usePublicDoc();
+  const { profile, education, experience, skills, skillGroups } = usePublicDoc();
   const [firstLine, secondLine] = splitHeadline(profile.headline);
   const portrait = profile.introImage.src ? profile.introImage : profile.photo;
   const span = yearSpan(experience);
   const experienceItems = experience.map((e) => ({ position: e.position, organization: e.organization, date: experienceDate(e), description: e.description }));
   const skillItems = skills.map((s) => ({ name: s.name, description: s.description, group: skillGroups.find((g) => g.id === s.groupId)?.name ?? "" }));
-  const contactItems: ContactItem[] = [
-  ...(contact.email ? [{ label: "Email", value: contact.email, href: `mailto:${contact.email}` }] : []),
-  ...contact.socials.filter((s) => s.visible && s.url.trim()).map((s) => ({ label: s.platform, value: s.handle || s.platform, href: s.url, external: true })),
-  ...(contact.phone ? [{ label: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}` }] : [])];
+
 
 
   // Name lines drift apart as the introduction scrolls away (reverses on the way back).
@@ -137,27 +135,8 @@ export default function Information() {
           <SkillsList skills={skillItems} />
         </section>
 
-        {/* SECTION E — CONTACT */}
-        <section aria-labelledby="contact-title" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="905d0dbe5e">
-          <div className="grid grid-cols-1 gap-ds-md border-t border-foreground pt-ds-sm md:grid-cols-4 md:gap-ds-lg" data-oid="9aaae7aca7">
-            <h2 id="contact-title" className="text-label uppercase text-muted-foreground" data-oid="114a17156a">{"{ Contacts }"}</h2>
-            <Reveal className="md:col-span-3">
-              <p className="max-w-[18ch] text-[36px] font-semibold leading-[1] tracking-[-0.045em] md:text-[64px] xl:text-[84px]" data-oid="42536a6e1f">{contact.description}</p>
-            </Reveal>
-          </div>
-          <div className="mt-ds-xl grid grid-cols-1 md:mt-ds-2xl md:grid-cols-4 md:gap-ds-lg" data-oid="1503f0afa5">
-            <div className="hidden md:block" data-oid="eb59f1b51d" />
-            <ContactList items={contactItems} />
-          </div>
-          <div className="mt-ds-xl grid grid-cols-1 md:grid-cols-4 md:gap-ds-lg" data-oid="5e3b2457f9">
-            <Reveal className="md:col-start-2">
-              <Link to="/#projects" data-cursor="Open" className="ds-button ds-button-primary gap-ds-xs" data-oid="0265fbfa0b">
-                <ArrowLeft className="h-[14px] w-[14px]" aria-hidden="true" data-oid="43561c140f" />
-                Back to Projects
-              </Link>
-            </Reveal>
-          </div>
-        </section>
+        {/* SECTION E — CONTACT (shared global component, identical on every route) */}
+        <GlobalContactSection />
       </div>
       <SiteFooter showLocation={false} />
     </PageShell>);
