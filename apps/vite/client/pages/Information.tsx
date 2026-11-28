@@ -1,11 +1,11 @@
-import { motion } from "framer-motion"
-import { ArrowUpRight } from "lucide-react"
-import { information, site } from "../content/site"
-import { PageShell } from "../components/PageShell"
-import { Media } from "../components/Media"
-import { Reveal } from "../components/Reveal"
-import { SiteFooter } from "../components/SiteFooter"
-import { riseChild, staggerParent } from "../components/motion"
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { information, site } from "../content/site";
+import { PageShell } from "../components/PageShell";
+import { Media } from "../components/Media";
+import { Reveal } from "../components/Reveal";
+import { SiteFooter } from "../components/SiteFooter";
+import { riseChild, staggerParent } from "../components/motion";
 
 export default function Information() {
   return (
@@ -26,7 +26,7 @@ export default function Information() {
         <div className="grid grid-cols-1 gap-ds-xl md:grid-cols-4 md:gap-[20px]" data-oid="289bfb8d13">
           <Reveal className="md:col-span-1">
             <Media media={site.portrait} eager />
-            <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="fe80eae885" data-oid-text-editable="false" data-oid-text-source="expression:2c461439f18e|text|expression:fa22e1ef51a2">{site.name} — {site.location}</p>
+            <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="fe80eae885" data-oid-text-editable="false" data-oid-text-source="text|expression:fa22e1ef51a2" style={{ height: "16px", marginTop: "7px" }}>{""} — {site.location}</p>
           </Reveal>
           <div className="grid grid-cols-1 gap-ds-xl md:col-span-3 md:grid-cols-3 md:gap-ds-lg" data-oid="3828a0dc44">
             <Reveal>
@@ -40,9 +40,9 @@ export default function Information() {
             <Reveal delay={0.16}>
               <h2 className="border-t border-foreground pt-ds-sm text-label uppercase text-muted-foreground" data-oid="93449c2352">Expertise</h2>
               <ul className="mt-ds-md" data-oid="035722b346">
-                {information.expertise.map((item, index) => (
-                  <li key={index} className="text-[17px] font-medium leading-[1.45] tracking-[-0.01em]" data-oid="b56a5a08d9" data-oid-shared="true" data-oid-instance-targetable="true">{item}</li>
-                ))}
+                {information.expertise.map((item, index) =>
+                <li key={index} className="text-[17px] font-medium leading-[1.45] tracking-[-0.01em]" data-oid="b56a5a08d9" data-oid-shared="true" data-oid-instance-targetable="true">{item}</li>
+                )}
               </ul>
             </Reveal>
           </div>
@@ -53,13 +53,13 @@ export default function Information() {
         <div className="grid grid-cols-1 gap-ds-md border-t border-foreground pt-ds-sm md:grid-cols-4 md:gap-ds-lg" data-oid="6f85182df2">
           <h2 id="experience-title" className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="96340c0076">Selected experience</h2>
           <ul className="md:col-span-3" data-oid="3bdc197c8e">
-            {information.experience.map((item, index) => (
-              <li key={index} className="grid grid-cols-[1fr_auto] gap-ds-md border-b border-border py-ds-md md:grid-cols-3 md:gap-ds-lg" data-oid="686ceb083c" data-oid-shared="true" data-oid-instance-targetable="true">
+            {information.experience.map((item, index) =>
+            <li key={index} className="grid grid-cols-[1fr_auto] gap-ds-md border-b border-border py-ds-md md:grid-cols-3 md:gap-ds-lg" data-oid="686ceb083c" data-oid-shared="true" data-oid-instance-targetable="true">
                 <span className="text-label uppercase text-muted-foreground md:pt-[8px]" data-oid="16aa4407ca" data-oid-shared="true" data-oid-instance-targetable="true">{item.years}</span>
                 <span className="col-span-2 text-[22px] font-medium tracking-[-0.03em] md:col-span-1 md:text-[28px]" data-oid="9a84d123b2" data-oid-shared="true" data-oid-instance-targetable="true">{item.role}</span>
                 <span className="text-[16px] font-medium tracking-[-0.01em] text-muted-foreground md:pt-[8px]" data-oid="bfb0581d4d" data-oid-shared="true" data-oid-instance-targetable="true">{item.place}</span>
               </li>
-            ))}
+            )}
           </ul>
         </div>
       </section>
@@ -69,28 +69,28 @@ export default function Information() {
           <Reveal>
             <h2 className="border-t border-foreground pt-ds-sm text-label uppercase text-muted-foreground" data-oid="61739cc6a8">Selected clients</h2>
             <ul className="mt-ds-md" data-oid="d719813f7c">
-              {information.clients.map((c, index) => (
-                <li key={index} className="text-[17px] font-medium leading-[1.45] tracking-[-0.01em]" data-oid="e2d67f7833" data-oid-shared="true" data-oid-instance-targetable="true">{c}</li>
-              ))}
+              {information.clients.map((c, index) =>
+              <li key={index} className="text-[17px] font-medium leading-[1.45] tracking-[-0.01em]" data-oid="e2d67f7833" data-oid-shared="true" data-oid-instance-targetable="true">{c}</li>
+              )}
             </ul>
           </Reveal>
           <Reveal delay={0.08}>
             <h2 className="border-t border-foreground pt-ds-sm text-label uppercase text-muted-foreground" data-oid="32e4b1d9fb">Software & tools</h2>
             <ul className="mt-ds-md" data-oid="1df3c7bef1">
-              {information.tools.map((t, index) => (
-                <li key={index} className="text-[17px] font-medium leading-[1.45] tracking-[-0.01em]" data-oid="2b3611699d" data-oid-shared="true" data-oid-instance-targetable="true">{t}</li>
-              ))}
+              {information.tools.map((t, index) =>
+              <li key={index} className="text-[17px] font-medium leading-[1.45] tracking-[-0.01em]" data-oid="2b3611699d" data-oid-shared="true" data-oid-instance-targetable="true">{t}</li>
+              )}
             </ul>
           </Reveal>
           <Reveal delay={0.16}>
             <h2 className="border-t border-foreground pt-ds-sm text-label uppercase text-muted-foreground" data-oid="e543fe421f">Recognition</h2>
             <ul className="mt-ds-md flex flex-col gap-ds-sm" data-oid="4435fed04c">
-              {information.recognition.map((r, index) => (
-                <li key={index} data-oid="46cc3ac7d1" data-oid-shared="true" data-oid-instance-targetable="true">
+              {information.recognition.map((r, index) =>
+              <li key={index} data-oid="46cc3ac7d1" data-oid-shared="true" data-oid-instance-targetable="true">
                   <p className="text-label uppercase text-muted-foreground" data-oid="5f60cab331" data-oid-shared="true" data-oid-instance-targetable="true">{r.year}</p>
                   <p className="text-[17px] font-medium leading-[1.35] tracking-[-0.01em]" data-oid="f318d60cd0" data-oid-shared="true" data-oid-instance-targetable="true">{r.title}</p>
                 </li>
-              ))}
+              )}
             </ul>
           </Reveal>
           <Reveal delay={0.24}>
@@ -106,6 +106,6 @@ export default function Information() {
         </div>
       </section>
       <SiteFooter />
-    </PageShell>
-  )
+    </PageShell>);
+
 }
