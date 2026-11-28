@@ -1,34 +1,34 @@
-import { useRef } from "react"
-import { Link } from "react-router-dom"
-import { motion } from "framer-motion"
-import { ArrowLeft } from "lucide-react"
-import { profile } from "../content/profile"
-import { PageShell } from "../components/PageShell"
-import { Media } from "../components/Media"
-import { Reveal } from "../components/Reveal"
-import { SiteFooter } from "../components/SiteFooter"
-import { ContactList, ExperienceList, IntroWords, SkillsList } from "../components/InfoMotion"
-import { maskChild, riseChild, staggerParent } from "../components/motion"
-import { gsap, useScrollMotion } from "../lib/scrollMotion"
+import { useRef } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
+import { profile } from "../content/profile";
+import { PageShell } from "../components/PageShell";
+import { Media } from "../components/Media";
+import { Reveal } from "../components/Reveal";
+import { SiteFooter } from "../components/SiteFooter";
+import { ContactList, ExperienceList, IntroWords, SkillsList } from "../components/InfoMotion";
+import { maskChild, riseChild, staggerParent } from "../components/motion";
+import { gsap, useScrollMotion } from "../lib/scrollMotion";
 
 export default function Information() {
-  const nameRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLDivElement>(null);
 
   // Name lines drift apart as the introduction scrolls away (reverses on the way back).
   useScrollMotion(nameRef, ({ root, intensity }) => {
     root.querySelectorAll<HTMLElement>("[data-scroll-x]").forEach((line) => {
-      const dir = Number(line.dataset.scrollX)
+      const dir = Number(line.dataset.scrollX);
       gsap.fromTo(
         line,
         { xPercent: 0 },
         {
           xPercent: dir * 6 * intensity,
           ease: "none",
-          scrollTrigger: { trigger: root, start: "top 20%", end: "bottom top", scrub: true, invalidateOnRefresh: true },
-        },
-      )
-    })
-  })
+          scrollTrigger: { trigger: root, start: "top 20%", end: "bottom top", scrub: true, invalidateOnRefresh: true }
+        }
+      );
+    });
+  });
 
   return (
     <PageShell>
@@ -138,7 +138,7 @@ export default function Information() {
           </div>
         </section>
       </div>
-      <SiteFooter />
-    </PageShell>
-  )
+      <SiteFooter __mercuryInstanceIndex={1} />
+    </PageShell>);
+
 }
