@@ -9,10 +9,8 @@ import { Reveal } from "./Reveal"
 import { ProjectStack } from "./ProjectStack"
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 
-type View = "images" | "list"
 
 export function ProjectIndex() {
-  const [view, setView] = useState<View>("images")
   const visibleProjects = useVisibleProjects()
   const count = String(visibleProjects.length).padStart(2, "0")
   const [filter, setFilter] = useState("All")
@@ -39,31 +37,11 @@ export function ProjectIndex() {
   )
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] pt-ds-2xl md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
-      <div className="flex flex-wrap items-baseline justify-between gap-ds-md mx-ds-md border-b border-foreground pb-ds-md md:mx-[20px] md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.6fr)_40px] md:gap-x-ds-lg lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,0.65fr)_40px]" data-oid="c774cd34f2">
-        <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em] md:col-start-1 md:row-start-1" data-oid="343febc27e">
+    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] pt-ds-2xl md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+      <div className="flex flex-wrap items-baseline justify-between gap-ds-md mx-ds-md border-b border-foreground pb-ds-md md:mx-[20px]" data-oid="c774cd34f2">
+        <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="343febc27e">
           Projects <span className="text-muted-foreground" data-oid="f8fe99b1e4" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text">({count})</span>
         </h2>
-        <div className="flex items-baseline justify-end gap-ds-md md:col-start-1 md:row-start-1 md:justify-self-end md:pr-ds-lg" role="group" aria-label="Project view" data-oid="cebe5e18be">
-          <button
-            type="button"
-            aria-pressed={view === "images"}
-            onClick={() => setView("images")}
-            className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground underline-offset-[5px] transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="1b92a4a9bc"
-          >
-            Images
-          </button>
-          <button
-            type="button"
-            aria-pressed={view === "list"}
-            onClick={() => setView("list")}
-            className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground underline-offset-[5px] transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="054dc6413d"
-          >
-            List
-          </button>
-        </div>
-        <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="91497c3af7">Category</p>
-        <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="52a76f9edd">Year</p>
       </div>
 
       <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs mx-ds-md border-b border-border py-ds-sm md:mx-[20px]" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:0324863ad087">
@@ -88,7 +66,7 @@ export function ProjectIndex() {
         ))}
       </div>
 
-      {view === "images" ? <ProjectStack key={activeFilter} projects={shown} numbers={numbers} /> : <ListView key={activeFilter} projects={shown} numbers={numbers} />}
+      <ProjectStack key={activeFilter} projects={shown} numbers={numbers} />
     </section>
   )
 }
@@ -136,7 +114,7 @@ export function GridView({ projects: visibleProjects }: { projects: Project[] })
  * the stage follows the row passing through the reading line, both directions.
  * All previews stay mounted and crossfade, so switching never flickers.
  */
-function ListView({ projects: visibleProjects, numbers }: { projects: Project[]; numbers: Map<string, string> }) {
+export function ListView({ projects: visibleProjects, numbers }: { projects: Project[]; numbers: Map<string, string> }) {
   const [active, setActive] = useState(0)
   const hovering = useRef(false)
   const pointerType = useRef("mouse")
@@ -188,7 +166,7 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
   if (!current) return null
 
   return (
-    <div className="relative" data-oid="a86eee86e8" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <div className="relative" data-oid="a86eee86e8" data-oid-component-root="true">
       <div ref={stageRef} className="sticky top-[56px] z-20 bg-background pt-ds-sm md:top-[66px]" data-oid="0d59b1c63f">
         <Link
           to={`/projects/${current.slug}`}
@@ -201,7 +179,7 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
               key={project.id}
               aria-hidden={index !== active}
               data-active={index === active}
-              className="absolute inset-0 scale-[1.04] opacity-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:scale-100 data-[active=true]:opacity-100" data-oid="070547054f" data-oid-shared="true"
+              className="absolute inset-0 scale-[1.04] opacity-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[active=true]:z-10 data-[active=true]:scale-100 data-[active=true]:opacity-100" data-oid="070547054f" data-oid-shared="true" data-oid-instance-targetable="true"
             >
               <Media media={project.thumbnail} className="h-full" eager={index < 2} />
             </div>
@@ -221,7 +199,7 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
         data-oid="feecaa3ee3"
       >
         {visibleProjects.map((project, index) => (
-          <li key={project.id} data-oid="7741686c44" data-oid-shared="true">
+          <li key={project.id} data-oid="7741686c44" data-oid-shared="true" data-oid-instance-targetable="true">
             <Link
               to={`/projects/${project.slug}`}
               data-cursor="Open"
@@ -241,7 +219,7 @@ function ListView({ projects: visibleProjects, numbers }: { projects: Project[];
                   setActive(index)
                 }
               }}
-              className={`group border-b border-border py-ds-md text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground md:py-ds-lg ${PROJECT_ROW_GRID}`} data-oid="b696be8a7e" data-oid-shared="true" data-oid-classname-dynamic="true"
+              className={`group border-b border-border py-ds-md text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground md:py-ds-lg ${PROJECT_ROW_GRID}`} data-oid="b696be8a7e" data-oid-shared="true" data-oid-classname-dynamic="true" data-oid-instance-targetable="true"
             >
               <ProjectRowCells
                 project={project}

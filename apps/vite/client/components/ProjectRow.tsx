@@ -15,18 +15,18 @@ export function ProjectRowCells({ project, number, titleClassName }: { project: 
   return (
     <>
       {/* The title cell clips, so the enlarged (scaled) title can never spill into the category column. */}
-      <span className="min-w-0 overflow-hidden" data-oid="a55d248bf5">
-        <span data-stack-title className={cn("block origin-left truncate will-change-transform", titleClassName)} data-oid="9ebd575bc5" data-oid-classname-dynamic="true">
+      <span className="min-w-0 overflow-hidden" data-oid="a55d248bf5" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
+        <span data-stack-title className={cn("block origin-left truncate will-change-transform", titleClassName)} data-oid="9ebd575bc5" data-oid-classname-dynamic="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
           {project.title}
         </span>
       </span>
-      <span data-stack-meta className="hidden min-w-0 truncate text-label uppercase text-muted-foreground md:block" data-oid="f2fbdabf41">
+      <span data-stack-meta className="hidden min-w-0 truncate text-label uppercase text-muted-foreground md:block" data-oid="f2fbdabf41" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         {projectCategories(project).join(", ") || project.category}
       </span>
-      <span data-stack-meta className="min-w-0 truncate text-label uppercase text-muted-foreground" data-oid="4988d850d1">
+      <span data-stack-meta className="min-w-0 truncate text-label uppercase text-muted-foreground" data-oid="4988d850d1" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         {project.year}
       </span>
-      <span data-stack-meta className="text-right text-label uppercase text-foreground underline-offset-4 group-hover:underline" data-oid="0e6ab4296b">
+      <span data-stack-meta className="text-right text-label uppercase text-foreground underline-offset-4 group-hover:underline" data-oid="0e6ab4296b" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
         {number}
       </span>
     </>
