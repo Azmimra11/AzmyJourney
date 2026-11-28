@@ -26,7 +26,7 @@ export default function Information() {
         <div className="grid grid-cols-1 gap-ds-xl md:grid-cols-4 md:gap-[20px]" data-oid="289bfb8d13">
           <Reveal className="md:col-span-1">
             <Media media={site.portrait} eager />
-            <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="fe80eae885" data-oid-text-editable="false" data-oid-text-source="text|expression:fa22e1ef51a2" style={{ height: "16px", marginTop: "7px" }}>{""} — {site.location}</p>
+            <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="fe80eae885" style={{ height: "16px", marginTop: "7px" }}>Muhammad Azmi Ramadhan — Graphic Designer</p>
           </Reveal>
           <div className="grid grid-cols-1 gap-ds-xl md:col-span-3 md:grid-cols-3 md:gap-ds-lg" data-oid="3828a0dc44">
             <Reveal>
