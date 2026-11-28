@@ -1,7 +1,7 @@
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { motion, useMotionValue, useSpring } from "framer-motion"
-import { layoutClass, type Project } from "../content/projects"
+import { layoutClass, projectCategories, type Project } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
 import { Media } from "./Media"
 import { Reveal } from "./Reveal"
@@ -14,9 +14,25 @@ export function ProjectIndex() {
   const [view, setView] = useState<View>("images")
   const visibleProjects = useVisibleProjects()
   const count = String(visibleProjects.length).padStart(2, "0")
+  const [filter, setFilter] = useState("All")
+
+  // Global numbering ({01}–{NN}) stays fixed regardless of the active filter.
+  const numbers = useMemo(
+    () => new Map(visibleProjects.map((p, i) => [p.id, String(i + 1).padStart(2, "0")])),
+    [visibleProjects],
+  )
+  const categories = useMemo(
+    () => Array.from(new Set(visibleProjects.flatMap((p) => projectCategories(p)))),
+    [visibleProjects],
+  )
+  const activeFilter = filter === "All" || categories.includes(filter) ? filter : "All"
+  const shown = useMemo(
+    () => (activeFilter === "All" ? visibleProjects : visibleProjects.filter((p) => projectCategories(p).includes(activeFilter))),
+    [visibleProjects, activeFilter],
+  )
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:2b9a54ca4358">
+    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
       <div className="grid grid-cols-2 items-baseline gap-ds-lg border-b border-foreground pb-ds-md md:grid-cols-4" data-oid="c774cd34f2">
         <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="343febc27e">
           Projects <span className="text-muted-foreground" data-oid="f8fe99b1e4" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text">({count})</span>
@@ -43,7 +59,29 @@ export function ProjectIndex() {
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="52a76f9edd">Year</p>
       </div>
 
-      {view === "images" ? <ProjectStack projects={visibleProjects} /> : <ListView projects={visibleProjects} />}
+      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs border-b border-border py-ds-sm" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:aa7a0556d5a9">
+        <button
+          type="button"
+          aria-pressed={activeFilter === "All"}
+          onClick={() => setFilter("All")}
+          className="text-label uppercase text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="d938d56f4f" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text"
+        >
+          All ({count})
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={activeFilter === c}
+            onClick={() => setFilter(c)}
+            className="text-label uppercase text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="75e82376ab" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:84a516841ba7|text|expression:40e05142537c|text"
+          >
+            {c} ({visibleProjects.filter((p) => projectCategories(p).includes(c)).length})
+          </button>
+        ))}
+      </div>
+
+      {view === "images" ? <ProjectStack key={activeFilter} projects={shown} numbers={numbers} /> : <ListView key={activeFilter} projects={shown} numbers={numbers} />}
     </section>
   )
 }
@@ -84,7 +122,7 @@ export function GridView({ projects: visibleProjects }: { projects: Project[] })
   )
 }
 
-function ListView({ projects: visibleProjects }: { projects: Project[] }) {
+function ListView({ projects: visibleProjects, numbers }: { projects: Project[]; numbers: Map<string, string> }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -126,7 +164,7 @@ function ListView({ projects: visibleProjects }: { projects: Project[] }) {
               onPointerEnter={() => setHovered(index)}
               className="group grid grid-cols-2 items-baseline gap-ds-lg border-b border-border py-ds-md transition-colors duration-300 hover:border-foreground md:grid-cols-4 md:py-ds-lg" data-oid="c03495ef74" data-oid-shared="true"
             >
-              <span className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="de454a9e17" data-oid-shared="true">{project.client}</span>
+              <span className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="de454a9e17" data-oid-shared="true">{project.client || `{${numbers.get(project.id) ?? ""}}`}</span>
               <span className="text-right text-[22px] font-medium tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[8px] md:text-left md:text-[32px]" data-oid="a92b3123dc" data-oid-shared="true">
                 {project.title}
               </span>

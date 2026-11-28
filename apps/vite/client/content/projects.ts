@@ -7,12 +7,14 @@
  * and "Import JSON" to restore them on any device.
  *
  * The list below is the built-in default collection that Studio starts from
- * (and returns to with "Reset to defaults").
+ * (and returns to with "Reset to defaults"). Source: "Creative Journey 2026"
+ * cover sections (Section_Cover.pdf), 11 projects in original order.
  *
  * MEDIA `src` accepts:
- *   - a path inside `apps/vite/public/` such as "projects/my-slug/hero.jpg"
+ *   - a path inside `apps/vite/public/` such as "projects/tenggo/cover.jpg"
  *   - a full URL (https://…)
  *   - an uploaded image (Studio stores it as a data URL)
+ * An empty `src` renders a clearly labelled placeholder.
  * `ratio` reserves space before load. Studio auto-detects it from the asset
  * when you replace a file; "auto" measures the asset at runtime.
  *
@@ -44,9 +46,14 @@ export type Project = {
   id: string
   slug: string
   title: string
+  subtitle?: string
   client: string
   year: string
+  /** Primary category label as displayed. */
   category: string
+  /** Filter categories — a project can appear under several filters. Falls back to `category`. */
+  categories?: string[]
+  roles?: string[]
   services: string[]
   description: string
   overview: string
@@ -87,181 +94,168 @@ export function layoutClass(project: Project, index: number): string {
   return LAYOUT_CLASSES[preset] ?? LAYOUT_CLASSES.full
 }
 
-const stock = (file: string) => `mercury-stock/${file}`
+/** Filter categories for a project (deduplicated, never empty when a category exists). */
+export function projectCategories(project: Project): string[] {
+  const list = project.categories?.length ? project.categories : [project.category]
+  return Array.from(new Set(list.map((c) => c.trim()).filter(Boolean)))
+}
+
+/** Cover placeholder — replace `src` in Studio with the extracted cover artwork. */
+const cover = (title: string): MediaAsset => ({
+  type: "image",
+  src: "",
+  alt: `Cover artwork — ${title}`,
+  ratio: "7/5",
+})
+
+/** Empty gallery slot, ready for future project images. */
+const galleryPlaceholder = (title: string): GalleryBlock[] => [
+  { kind: "full", media: { type: "image", src: "", alt: `${title} — gallery image`, ratio: "16/9" } },
+]
+
+type Seed = {
+  slug: string
+  title: string
+  subtitle?: string
+  category: string
+  categories?: string[]
+  roles?: string[]
+  description: string
+  overview: string
+}
+
+const seed = (s: Seed): Project => ({
+  id: `p-${s.slug}`,
+  slug: s.slug,
+  title: s.title,
+  subtitle: s.subtitle,
+  client: "",
+  year: "2026",
+  category: s.category,
+  categories: s.categories ?? [s.category],
+  roles: s.roles ?? [],
+  services: [],
+  description: s.description,
+  overview: s.overview,
+  direction: "",
+  thumbnail: cover(s.title),
+  hero: cover(s.title),
+  gallery: galleryPlaceholder(s.title),
+  credits: [],
+  layout: "auto",
+})
 
 export const defaultProjects: Project[] = [
-  {
-    id: "p-nocturne",
-    slug: "nocturne",
-    title: "Nocturne",
-    client: "Maison Halden",
-    year: "2026",
-    category: "Brand Identity",
-    services: ["Identity system", "Stationery", "Packaging", "Guidelines"],
-    description: "A black-on-black identity for a Parisian fragrance house that only opens after dark.",
+  seed({
+    slug: "tenggo",
+    title: "Tenggo",
+    category: "Branding",
+    description:
+      "A comprehensive branding project developed for a final thesis, designed around a foldable electric scooter. The project positions Tenggo as a practical micromobility solution connecting the first and last mile of daily urban commuting.",
     overview:
-      "Maison Halden asked for an identity that felt like walking into a room with the lights off. The system is built from a single condensed wordmark, debossed rather than printed, so the brand is discovered by touch before it is read.",
-    direction:
-      "Every surface is black. Hierarchy comes from finish — matte, gloss, blind emboss — instead of colour. Typography is set tight and small, leaving the material to speak.",
-    thumbnail: { type: "image", src: stock("adobe-stock-217131566-6d5f79c0ceae.jpg"), alt: "Black branded stationery set on black paper", ratio: "16/9" },
-    hero: { type: "image", src: stock("adobe-stock-359957633-a9a2d6b32027.jpg"), alt: "Black envelope on black background", ratio: "3/2" },
-    gallery: [
-      { kind: "text", text: "Debossed, never printed — the brand is felt before it is seen." },
-      {
-        kind: "pair",
-        media: [
-          { type: "image", src: stock("adobe-stock-190611505-e6bd3dac4568.jpg"), alt: "Black business card", ratio: "4/5" },
-          { type: "image", src: stock("adobe-stock-455230401-54a8a9d5ff1b.jpg"), alt: "Blank business card detail", ratio: "4/5" },
-        ],
-        caption: "Business cards — triplex board, blind emboss",
-      },
-    ],
-    credits: [
-      { role: "Creative Direction", name: "Elias Marén" },
-      { role: "Print", name: "Atelier Pressoir" },
-    ],
-    externalUrl: "https://www.behance.net/",
-    layout: "full",
-  },
-  {
-    id: "p-form-follows-weather",
-    slug: "form-follows-weather",
-    title: "Form Follows Weather",
-    client: "Atlas Quarterly",
-    year: "2025",
-    category: "Editorial Design",
-    services: ["Art direction", "Editorial system", "Typography"],
-    description: "Redesign of an architecture quarterly around a grid that bends with the season.",
+      "Tenggo is a comprehensive branding project developed for my final thesis, designed around a foldable electric scooter created by a Product Design classmate. In Indonesia, e-scooters are often dismissed as simple toys rather than serious transportation. Tenggo redefines this narrative—positioning the product as a vital micromobility solution that seamlessly bridges the first and last mile of daily urban commuting.",
+  }),
+  seed({
+    slug: "conture-concrete-lab",
+    title: "Conture Concrete Lab",
+    subtitle: "E-Catalog Micro Layer Concrete",
+    category: "Editorial",
+    roles: ["Freelance", "Graphic Design"],
+    description:
+      "An editorial catalog presentation for Micro Layer Concrete, emphasizing clean and informative product communication, specifications, production processes, architectural applications, and visual storytelling.",
     overview:
-      "Atlas Quarterly covers architecture through climate. The redesign introduces a modular grid whose column count changes with each issue's season — four in winter, seven at the height of summer.",
-    direction:
-      "A single grotesk in two weights, generous margins, and photography always run to the bleed. The cover is typographic only: the issue number, set enormous.",
-    thumbnail: { type: "image", src: stock("adobe-stock-463332415-e972d11ebae2.jpg"), alt: "Magazine resting on light fabric", ratio: "4/5" },
-    hero: { type: "image", src: stock("adobe-stock-166934444-c9400bd8f47f.jpg"), alt: "Open magazine spread on white table", ratio: "16/9" },
-    gallery: [
-      { kind: "full", media: { type: "image", src: stock("adobe-stock-1884178682-d2a12d18baae.jpg"), alt: "Open catalogue top view", ratio: "3/2" }, caption: "Issue 14 — Winter, four-column grid" },
-      { kind: "inset", media: { type: "image", src: stock("adobe-stock-187919931-833ec59b0484.jpg"), alt: "Brochure mockup on light background", ratio: "3/2" } },
-    ],
-    credits: [
-      { role: "Editor in Chief", name: "Mara Lindqvist" },
-      { role: "Design", name: "Elias Marén" },
-    ],
-    layout: "narrow",
-  },
-  {
-    id: "p-silver-hour",
-    slug: "silver-hour",
-    title: "Silver Hour",
-    client: "Ondine Paris",
-    year: "2025",
-    category: "Campaign / Art Direction",
-    services: ["Campaign concept", "Art direction", "Photography direction"],
-    description: "A monochrome eyewear campaign shot entirely in the last twenty minutes of daylight.",
+      "Conture Concrete Lab is a product catalog presentation developed to introduce Micro Layer Concrete, a material that transforms mining tailings into architectural surfaces. The project focuses on creating a clean, informative editorial experience that brings together material exploration, product specifications, production processes, and architectural applications. Through a structured grid system, refined typography, earthy visual tones, and detailed imagery, the design balances technical information with visual storytelling.",
+  }),
+  seed({
+    slug: "vintage-wheeler",
+    title: "Vintage Wheeler",
+    category: "Editorial",
+    roles: ["Graphic Design", "Copywriter"],
+    description:
+      "A collaborative automotive magazine project centered around classic car culture, history, and lifestyle, combining retro aesthetics with contemporary editorial design.",
     overview:
-      "For its AW25 eyewear collection, Ondine Paris wanted a campaign without colour or props. We shot in silver gelatin light — the last minutes before dusk — and let the frames do the talking.",
-    direction:
-      "Tight crops, hard shadows and a strict black-and-white grade. Copy was reduced to a single line per execution, set flush left in the lower margin.",
-    thumbnail: { type: "image", src: stock("adobe-stock-385501054-4470464bf50d.jpg"), alt: "Black and white film portrait of a woman in a hat", ratio: "16/10" },
-    hero: { type: "image", src: stock("adobe-stock-1359014520-7a2b31c24c63.jpg"), alt: "Woman in oversized sunglasses against dark background", ratio: "4/5" },
-    gallery: [
-      {
-        kind: "pair",
-        media: [
-          { type: "image", src: stock("adobe-stock-511689562-289c16884b7c.jpg"), alt: "Retro black and white portrait", ratio: "3/4" },
-          { type: "image", src: stock("adobe-stock-311309061-898900f86959.jpg"), alt: "Portrait on dark background", ratio: "3/4" },
-        ],
-        caption: "Key visuals — OOH and print",
-      },
-      { kind: "text", text: "No colour. No props. Twenty minutes of light." },
-    ],
-    credits: [
-      { role: "Art Direction", name: "Elias Marén" },
-      { role: "Photography", name: "Inès Vauclair" },
-    ],
-    layout: "wide",
-  },
-  {
-    id: "p-grotesk-specimen",
-    slug: "grotesk-specimen",
-    title: "Grotesk Specimen No. 4",
-    client: "Kern Foundry",
-    year: "2024",
-    category: "Typography",
-    services: ["Type specimen", "Poster series", "Exhibition"],
-    description: "Poster series and exhibition launching a nine-weight neo-grotesk family.",
+      "Vintage Wheeler is a collaborative automotive magazine project centered around classic car culture, history, and lifestyle. Blending rich automotive heritage with a modern, catchy street aesthetics, the publication explores iconic vintage cars, street racing culture, and timeless car enthusiasm. As the Graphic Designer and Copywriter, I helped shape the publication's visual layout, cover aesthetics, and editorial narrative.",
+  }),
+  seed({
+    slug: "kasa-heritage",
+    title: "Kasa Heritage",
+    category: "Key Visual, Social Media, Motion Graphic",
+    categories: ["Key Visual", "Social Media", "Motion Graphic"],
+    roles: ["Jr. Graphic Design", "Motion Grapher", "Video Editor"],
+    description:
+      "Visual design and motion work developed during a Graphic Design internship at Kasa Heritage, including campaign key visuals, social media content, digital marketing collateral, and animated promotional content.",
     overview:
-      "Kern Foundry commissioned a specimen for its new neo-grotesk. Instead of a booklet, we produced nine posters — one per weight — each composed from a single word that describes its weight.",
-    direction:
-      "The posters were hung salon-style in the foundry's Zurich space. Each one is set at a single size, pushing the letterforms to the edges of the sheet.",
-    thumbnail: { type: "image", src: stock("adobe-stock-482375066-504997274d25.jpg"), alt: "Black poster frame leaning against dark wall", ratio: "3/2" },
-    hero: { type: "image", src: stock("adobe-stock-489835176-9fe4c09676b6.jpg"), alt: "Two poster frames on concrete wall", ratio: "7/5" },
-    gallery: [
-      {
-        kind: "pair",
-        media: [
-          { type: "image", src: stock("adobe-stock-636185598-070e885ce7e4.jpg"), alt: "Large white poster frame in sunlit room", ratio: "4/5" },
-          { type: "image", src: stock("adobe-stock-513644979-468027f36782.jpg"), alt: "Black photo frame on wooden table", ratio: "4/5" },
-        ],
-        caption: "Installation view — Kern Foundry, Zurich",
-      },
-    ],
-    credits: [],
-    layout: "centered",
-  },
-  {
-    id: "p-concrete-poems",
-    slug: "concrete-poems",
-    title: "Concrete Poems",
-    client: "Kunsthalle Basel",
-    year: "2024",
-    category: "Photography",
-    services: ["Photography", "Exhibition graphics", "Catalogue"],
-    description: "A photographic study of brutalist interiors for an exhibition on post-war architecture.",
+      "A curated showcase of visual design and motion work created during my Graphic Design internship at Kasa Heritage. Collaborating closely with senior art direction, I co-created Key Visuals for upcoming collection launches and led the design rollout across digital platforms. My role focused on translating brand aesthetics into engaging marketing collateral and animated content for campaign promotions.",
+  }),
+  seed({
+    slug: "mother-k-mom",
+    title: "Mother K-MOM",
+    category: "Social Media",
+    roles: ["Freelance", "Graphic Design"],
+    description:
+      "Social media graphic design project for Mother K-MOM Indonesia, creating refined digital content, Instagram designs, promotional assets, and brand-consistent visual communication.",
     overview:
-      "Commissioned alongside the exhibition 'Raw Material', this series documents twelve brutalist interiors across Switzerland and Germany, photographed in natural light only.",
-    direction:
-      "Every frame is composed on a strict axis. The catalogue pairs each photograph with the building's section drawing at the same scale.",
-    thumbnail: { type: "image", src: stock("adobe-stock-526925886-f4ff50136d07.jpg"), alt: "Square concrete stairwell in black and white", ratio: "1/1" },
-    hero: { type: "image", src: stock("adobe-stock-389295176-281f15fdb793.jpg"), alt: "Brutalist concrete ceiling with geometric shadows", ratio: "3/2" },
-    gallery: [
-      { kind: "text", text: "Twelve buildings. Natural light only. One axis per frame." },
-      {
-        kind: "pair",
-        media: [
-          { type: "image", src: stock("adobe-stock-309227639-2bd77eef90d0.jpg"), alt: "Concrete building detail", ratio: "1/1" },
-          { type: "image", src: stock("adobe-stock-142311685-fe4a49a3ba18.jpg"), alt: "Modern concrete staircase", ratio: "1/1" },
-        ],
-      },
-    ],
-    credits: [],
-    layout: "half",
-  },
-  {
-    id: "p-object-theory",
-    slug: "object-theory",
-    title: "Object Theory",
-    client: "Ferrum Goods",
-    year: "2023",
-    category: "Motion Graphics",
-    services: ["Motion identity", "3D direction", "Digital design"],
-    description: "Motion identity and launch film built from six primitive shapes.",
+      "A social media graphic design project for Mother K-KMOM Indonesia. My main responsibility was crafting refined digital imaging for Instagram content, ensuring every post stayed true to the brand's existing Key Visuals and visual hierarchy. The goal was to deliver clean, engaging, and consistent visuals for product promotions and brand awareness.",
+  }),
+  seed({
+    slug: "final-round-film",
+    title: "Final Round Film",
+    category: "Poster",
+    roles: ["Digital Imaging"],
+    description:
+      "A movie poster design for Final Round, a short film by Remontada Pictures, translating the film's narrative, emotion, and internal struggle into a compelling cinematic visual.",
     overview:
-      "Ferrum Goods makes cast-iron objects for the home. The motion identity reduces the product line to six primitives that assemble, collapse and re-form across launch film, web and social.",
-    direction:
-      "A neutral studio set, one key light, and movement timed to the weight of iron — slow to start, decisive to land.",
-    thumbnail: { type: "image", src: stock("adobe-stock-514362591-0b6a7008826b.jpg"), alt: "Minimal geometric scene for product presentation", ratio: "1/1" },
-    hero: { type: "image", src: stock("adobe-stock-430163904-7f652b532ff2.jpg"), alt: "White studio with black floor and spotlight", ratio: "16/9" },
-    gallery: [
-      { kind: "inset", media: { type: "image", src: stock("adobe-stock-607660761-b82e9155bafa.jpg"), alt: "White round podiums with leaves", ratio: "3/2" }, caption: "Frame 01:12 — assembly sequence" },
-      { kind: "full", media: { type: "image", src: stock("adobe-stock-514282907-d23d99860f8f.jpg"), alt: "Empty grey studio background", ratio: "16/9" } },
-    ],
-    credits: [
-      { role: "Direction", name: "Elias Marén" },
-      { role: "3D", name: "Studio Forma" },
-      { role: "Sound", name: "Nils Arvo" },
-    ],
-    layout: "half",
-  },
+      "A movie poster design created for Final Round, a short film by Remontada Pictures. The core objective was to translate the film's narrative, emotion, and internal struggle into a single compelling visual frame. By combining dramatic lighting, pixelated typography, and a centered boxing ring composition, the poster sets a tense, gritty, and cinematic tone for the film.",
+  }),
+  seed({
+    slug: "soda-badak-persuasive",
+    title: "Soda Badak Persuasive",
+    category: "Poster",
+    description:
+      "A personal digital imaging project centered on Soda Badak, exploring a persuasive visual concept through detailed compositing and dramatic lighting.",
+    overview:
+      "A personal digital imaging project centered on Soda Badak, one of Indonesia's most beloved heritage sodas. The goal was to translate the brand's identity into a powerful visual concept. Through detailed compositing and dramatic lighting control, the artwork elevates the iconic drink into a legendary treasure.",
+  }),
+  seed({
+    slug: "the-intern-title-sequence",
+    title: "“The Intern” Title Sequence",
+    category: "Motion",
+    roles: ["Motion Designer"],
+    description:
+      "A personal motion design exploration creating an alternative title sequence for Warner Bros. 2015 film, The Intern, combining digital imaging techniques with motion graphics.",
+    overview:
+      "A personal motion design exploration crafting an alternative title sequence for Warner Bros' 2015 film, The Intern. Combining digital imaging techniques with fluid motion graphics, this project reinterprets the film's opening visual identity. The sequence focuses on setting a polished, contemporary corporate mood through careful spatial composition, visual pacing, and seamless typography integration.",
+  }),
+  seed({
+    slug: "firstdate-blink-182-music-video",
+    title: "Firstdate - Blink 182 Music Video",
+    category: "Video",
+    roles: ["Director"],
+    description:
+      "A creative remake project of Blink-182's iconic First Date music video, developed collaboratively with friends and translating the song's nostalgic narrative into a visually engaging music video.",
+    overview:
+      "A creative remake project of Blink-182's iconic \"First Date\" music video, produced collaboratively with friends. Serving as the main Director, I was responsible for translating the song's underlying themes and nostalgic narrative into a visually engaging story. The project showcases end-to-end creative direction, performance storytelling, and a gritty visual style tailored to the track's pop-punk spirit.",
+  }),
+  seed({
+    slug: "wheels-and-wings-photoshoot",
+    title: "Wheels and Wings Photoshoot",
+    category: "Photo",
+    roles: ["Freelance Photographer"],
+    description:
+      "An experimental commercial photoshoot for the streetwear brand Wheels and Wings, exploring dynamic framing, natural lighting, and authentic streetwear aesthetics.",
+    overview:
+      "An experimental commercial photoshoot for the streetwear brand Wheels and Wings. Taking on the role of freelance photographer for this project provided a valuable opportunity to push my creative boundaries and explore new approaches in fashion photography. The visual direction emphasizes the raw, dynamic energy of the brand, utilizing outdoor settings and natural lighting to capture its authentic streetwear spirit.",
+  }),
+  seed({
+    slug: "pamungkas-hardcore-romance-photo-documentation",
+    title: "Pamungkas (Hardcore Romance) Photo Documentation",
+    category: "Photo",
+    roles: ["Photographer"],
+    description:
+      "Visual documentation of a live music performance, capturing the energy, atmosphere, and artistic expression of the event.",
+    overview:
+      "A visual playground. This personal project is driven entirely by curiosity and experimentation. Free from strict guidelines, it serves as a creative sandbox where I test new ideas, explore different design approaches, and simply enjoy the process of making.",
+  }),
 ]
 
 /** Blank template used by Studio → "Add project". Inherits every template automatically. */
@@ -270,9 +264,11 @@ export function blankProject(id: string, slug: string): Project {
     id,
     slug,
     title: "Untitled Project",
-    client: "Client Name",
+    client: "",
     year: String(new Date().getFullYear()),
     category: "Category",
+    categories: [],
+    roles: [],
     services: [],
     description: "Short one-line description.",
     overview: "",

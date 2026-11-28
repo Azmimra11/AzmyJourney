@@ -51,6 +51,12 @@ export default function Project() {
 
   if (!data) return <NotFound />
   const { project, index, prev, next } = data
+  const total = visibleProjects.length
+  const num = (i: number) => String(i + 1).padStart(2, "0")
+  const prevNum = num((index - 1 + total) % total)
+  const nextNum = num((index + 1) % total)
+  const roles = project.roles ?? []
+  const hasCredits = project.credits.length > 0 || Boolean(project.externalUrl) || Boolean(project.videoUrl)
 
   return (
     <PageShell>
@@ -61,10 +67,10 @@ export default function Project() {
               <ArrowLeft className="h-[16px] w-[16px]" aria-hidden="true" data-oid="e53d68a192" />
               All projects
             </Link>
-            <p className="text-right text-[16px] font-semibold tracking-[-0.02em] md:text-left" data-oid="715eedb053">{project.client}</p>
+            <p className="text-right text-[16px] font-semibold tracking-[-0.02em] md:text-left" data-oid="715eedb053">{project.client || project.subtitle || `{${num(index)}}`}</p>
             <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="208f421a07">{project.category}</p>
-            <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="5a2af8ff89" data-oid-text-editable="false" data-oid-text-source="expression:a4a7f38dc583|text|expression:aeb1b4ddaa5b">
-              {project.year} — {String(index + 1).padStart(2, "0")}
+            <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="5a2af8ff89" data-oid-text-editable="false" data-oid-text-source="expression:a4a7f38dc583|text|expression:9303908935f0|text|expression:66323b7e6dc3">
+              {project.year} — {num(index)} / {num(total - 1)}
             </p>
           </motion.div>
           <div ref={titleRef} className="mt-ds-2xl overflow-hidden md:mt-ds-3xl" data-oid="474b8421e2">
@@ -72,7 +78,10 @@ export default function Project() {
               <h1 className="pb-[0.08em] text-[56px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="5e7f7719cb">{project.title}</h1>
             </motion.div>
           </div>
-          <motion.div variants={riseChild} className="mt-ds-lg grid grid-cols-1 md:grid-cols-4" data-oid="18592a2b58">
+          <motion.div variants={riseChild} className="mt-ds-lg grid grid-cols-1 md:grid-cols-4" data-oid="18592a2b58" data-oid-text-editable="false" data-oid-text-source="expression:930e8163c916|element:p">
+            {project.subtitle ? (
+              <p className="mb-ds-sm text-label uppercase text-muted-foreground md:col-span-2 md:col-start-2" data-oid="3aa4399a4c">{project.subtitle}</p>
+            ) : null}
             <p className="max-w-[40ch] text-[20px] font-medium leading-[1.25] tracking-[-0.02em] md:col-span-2 md:col-start-2 md:text-[24px]" data-oid="a975cef565">{project.description}</p>
           </motion.div>
         </motion.div>
@@ -82,14 +91,16 @@ export default function Project() {
         </motion.div>
 
         <section aria-label="Project information" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="2de415a3b4">
-          <div className="grid grid-cols-1 gap-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:gap-ds-lg" data-oid="7842d895f7">
+          <div className="grid grid-cols-1 gap-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:gap-ds-lg" data-oid="7842d895f7" data-oid-text-editable="false">
             <Reveal>
               <h2 className="text-label uppercase text-muted-foreground" data-oid="c9757c3018">Details</h2>
-              <dl className="mt-ds-md flex flex-col gap-ds-md" data-oid="707979d8aa">
+              <dl className="mt-ds-md flex flex-col gap-ds-md" data-oid="707979d8aa" data-oid-text-editable="false" data-oid-text-source="expression:c152cf329753|element:div|element:div|expression:e7d082db6a17|expression:7e6b3a869c77">
+                {project.client ? (
                 <div data-oid="3b95076b22">
                   <dt className="text-label uppercase text-muted-foreground" data-oid="6d118d9974">Client</dt>
                   <dd className="text-[16px] font-medium tracking-[-0.01em]" data-oid="58aaec3cb1">{project.client}</dd>
                 </div>
+                ) : null}
                 <div data-oid="c5d47899c8">
                   <dt className="text-label uppercase text-muted-foreground" data-oid="8c63c010b4">Year</dt>
                   <dd className="text-[16px] font-medium tracking-[-0.01em]" data-oid="e58919e0db">{project.year}</dd>
@@ -98,25 +109,38 @@ export default function Project() {
                   <dt className="text-label uppercase text-muted-foreground" data-oid="701650f49d">Category</dt>
                   <dd className="text-[16px] font-medium tracking-[-0.01em]" data-oid="d0a5ac8b32">{project.category}</dd>
                 </div>
+                {roles.length ? (
+                  <div data-oid="101423412c" data-oid-text-editable="false" data-oid-text-source="element:dt|expression:cd2f5527eee0">
+                    <dt className="text-label uppercase text-muted-foreground" data-oid="e75692dc78">Role</dt>
+                    {roles.map((r, i) => (
+                      <dd key={i} className="text-[16px] font-medium tracking-[-0.01em]" data-oid="6e76c234e6" data-oid-shared="true" data-oid-instance-targetable="true">{r}</dd>
+                    ))}
+                  </div>
+                ) : null}
+                {project.services.length ? (
                 <div data-oid="558d754c9d" data-oid-text-editable="false" data-oid-text-source="element:dt|expression:16437805f725">
                   <dt className="text-label uppercase text-muted-foreground" data-oid="36ca25e380">Services</dt>
                   {project.services.map((s, i) => (
                     <dd key={i} className="text-[16px] font-medium tracking-[-0.01em]" data-oid="9ab2e8a147" data-oid-shared="true" data-oid-instance-targetable="true">{s}</dd>
                   ))}
                 </div>
+                ) : null}
               </dl>
             </Reveal>
             <Reveal delay={0.08}>
               <h2 className="text-label uppercase text-muted-foreground" data-oid="619c7dcb33">Overview</h2>
               <p className="mt-ds-md text-[17px] leading-[1.5] tracking-[-0.01em]" data-oid="8e1de67379">{project.overview}</p>
             </Reveal>
+            {project.direction ? (
             <Reveal delay={0.16}>
               <h2 className="text-label uppercase text-muted-foreground" data-oid="525ececd3d">Creative direction</h2>
               <p className="mt-ds-md text-[17px] leading-[1.5] tracking-[-0.01em]" data-oid="2f90413aac">{project.direction}</p>
             </Reveal>
+            ) : null}
+            {hasCredits ? (
             <Reveal delay={0.24}>
               <h2 className="text-label uppercase text-muted-foreground" data-oid="c4db6b1b20">Credits</h2>
-              <ul className="mt-ds-md flex flex-col gap-ds-sm" data-oid="3aa4399a4c">
+              <ul className="mt-ds-md flex flex-col gap-ds-sm" data-oid="606180b149">
                 {(project.credits ?? []).map((c, i) => (
                   <li key={i} data-oid="f3b74eee3d" data-oid-shared="true" data-oid-instance-targetable="true">
                     <p className="text-label uppercase text-muted-foreground" data-oid="7286b53b5a" data-oid-shared="true" data-oid-instance-targetable="true">{c.role}</p>
@@ -137,6 +161,7 @@ export default function Project() {
                 </a>
               ) : null}
             </Reveal>
+            ) : null}
           </div>
         </section>
 
@@ -146,20 +171,20 @@ export default function Project() {
 
         <nav ref={navRef} aria-label="More projects" className="mt-ds-2xl grid overflow-hidden grid-cols-1 px-ds-md md:mt-ds-3xl md:grid-cols-2 md:px-[20px]" data-oid="13747372de">
           <Link to={`/projects/${prev.slug}`} data-cursor="Previous" className="group flex flex-col gap-ds-sm border-t border-foreground py-ds-lg md:pr-ds-lg" data-oid="0bbdd2ce2a">
-            <span className="flex items-center gap-ds-xs text-label uppercase text-muted-foreground" data-oid="44ef739419">
+            <span className="flex items-center gap-ds-xs text-label uppercase text-muted-foreground" data-oid="44ef739419" data-oid-text-editable="false">
               <ArrowLeft className="h-[14px] w-[14px] transition-transform duration-300 group-hover:-translate-x-[4px]" aria-hidden="true" data-oid="634f267f53" />
-              Previous project
+              Previous project — {prevNum}
             </span>
             <span data-scroll-x="-1" className="text-[32px] font-semibold leading-[1] tracking-[-0.045em] transition-opacity duration-300 group-hover:opacity-50 md:text-[64px]" data-oid="5165d57208">{prev.title}</span>
-            <span className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground" data-oid="c51d584186">{prev.client}</span>
+            <span className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground" data-oid="c51d584186">{prev.client || prev.category}</span>
           </Link>
           <Link to={`/projects/${next.slug}`} data-cursor="Next" className="group flex flex-col gap-ds-sm border-t border-foreground py-ds-lg md:items-end md:border-l md:pl-ds-lg md:text-right" data-oid="d7962b04e2">
-            <span className="flex items-center gap-ds-xs text-label uppercase text-muted-foreground" data-oid="f6511795c6">
-              Next project
+            <span className="flex items-center gap-ds-xs text-label uppercase text-muted-foreground" data-oid="f6511795c6" data-oid-text-editable="false">
+              Next project — {nextNum}
               <ArrowRight className="h-[14px] w-[14px] transition-transform duration-300 group-hover:translate-x-[4px]" aria-hidden="true" data-oid="73a323b49f" />
             </span>
             <span data-scroll-x="1" className="text-[32px] font-semibold leading-[1] tracking-[-0.045em] transition-opacity duration-300 group-hover:opacity-50 md:text-[64px]" data-oid="1b3509921a">{next.title}</span>
-            <span className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground" data-oid="38ce49a62a">{next.client}</span>
+            <span className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground" data-oid="38ce49a62a">{next.client || next.category}</span>
           </Link>
         </nav>
       </article>

@@ -8,7 +8,8 @@ import { useSyncExternalStore } from "react"
 import { z } from "zod"
 import { blankProject, defaultProjects, type Project } from "./projects"
 
-const STORAGE_KEY = "portfolio.projects.v2"
+// v3: Creative Journey 2026 collection — older browser-saved sample data is ignored.
+const STORAGE_KEY = "portfolio.projects.v3"
 
 const mediaSchema = z.object({
   type: z.enum(["image", "video"]),
@@ -30,6 +31,9 @@ const projectSchema = z.object({
   id: z.string().optional(),
   slug: z.string().min(1),
   title: z.string(),
+  subtitle: z.string().optional(),
+  categories: z.array(z.string()).optional(),
+  roles: z.array(z.string()).optional(),
   client: z.string().default(""),
   year: z.string().default(""),
   category: z.string().default(""),

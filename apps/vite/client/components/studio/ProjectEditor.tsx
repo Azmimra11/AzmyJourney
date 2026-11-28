@@ -12,6 +12,8 @@ export function ProjectEditor({ project }: { project: Project }) {
   const set = (patch: Partial<Project>) => projectActions.update(project.id, patch)
   const [slugDraft, setSlugDraft] = useState(project.slug)
   const [servicesDraft, setServicesDraft] = useState(project.services.join("\n"))
+  const [rolesDraft, setRolesDraft] = useState((project.roles ?? []).join("\n"))
+  const [categoriesDraft, setCategoriesDraft] = useState((project.categories ?? []).join(", "))
 
   useEffect(() => {
     setSlugDraft(project.slug)
@@ -72,7 +74,27 @@ export function ProjectEditor({ project }: { project: Project }) {
           </div>
           <TextField label="Client" value={project.client} onChange={(client) => set({ client })} />
           <TextField label="Year" value={project.year} onChange={(year) => set({ year })} />
-          <TextField label="Category" value={project.category} onChange={(category) => set({ category })} />
+          <TextField label="Subtitle" value={project.subtitle ?? ""} onChange={(subtitle) => set({ subtitle: subtitle || undefined })} />
+          <TextField label="Category (as displayed)" value={project.category} onChange={(category) => set({ category })} />
+          <TextField
+            label="Filter categories (comma separated)"
+            hint="The project appears under each of these homepage filters. Empty = uses Category."
+            value={categoriesDraft}
+            onChange={(value) => {
+              setCategoriesDraft(value)
+              set({ categories: value.split(",").map((c) => c.trim()).filter(Boolean) })
+            }}
+          />
+          <TextField
+            label="Roles (one per line)"
+            multiline
+            rows={3}
+            value={rolesDraft}
+            onChange={(value) => {
+              setRolesDraft(value)
+              set({ roles: value.split("\n").map((r) => r.trim()).filter(Boolean) })
+            }}
+          />
           <SelectField label="Homepage layout" value={project.layout} options={LAYOUT_OPTIONS} onChange={(layout) => set({ layout })} />
         </div>
       </StudioSection>

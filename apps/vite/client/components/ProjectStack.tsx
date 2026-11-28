@@ -38,7 +38,7 @@ function useMaxStack() {
   return max
 }
 
-export function ProjectStack({ projects }: { projects: Project[] }) {
+export function ProjectStack({ projects, numbers }: { projects: Project[]; numbers?: Map<string, string> }) {
   const ref = useRef<HTMLDivElement>(null)
   const maxStack = useMaxStack()
 
@@ -115,14 +115,20 @@ export function ProjectStack({ projects }: { projects: Project[] }) {
               className="group sticky grid h-[44px] grid-cols-[1fr_auto] items-center gap-ds-md border-t border-foreground bg-background md:h-[48px] md:grid-cols-4 md:gap-ds-lg"
               style={{ top: `calc(var(--stack-top) + ${slot} * var(--stack-row))`, zIndex: 10 + Math.min(index, 30) }} data-oid="5f0295fa56" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-style-dynamic="top,zIndex"
             >
-              <p data-stack-title className="truncate text-[16px] font-semibold tracking-[-0.02em] will-change-transform md:col-span-2" data-oid="84f8299cbe" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:3babdf0ec92c|element:span">
-                {project.client}
-                <span className="text-muted-foreground transition-colors duration-300 group-hover:text-foreground" data-oid="ae55493cfb" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="text|expression:06d0e969d99c"> / {project.title}</span>
+              <p data-stack-title className="truncate text-[16px] font-semibold tracking-[-0.02em] will-change-transform md:col-span-2" data-oid="84f8299cbe" data-oid-shared="true" data-oid-instance-targetable="true">
+                {project.client ? (
+                  <>
+                    {project.client}
+                    <span className="text-muted-foreground transition-colors duration-300 group-hover:text-foreground" data-oid="ae55493cfb" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="text|expression:06d0e969d99c"> / {project.title}</span>
+                  </>
+                ) : (
+                  project.title
+                )}
               </p>
               <p data-stack-meta className="hidden text-label uppercase text-muted-foreground md:block" data-oid="afdd1f313a" data-oid-shared="true" data-oid-instance-targetable="true">{project.category}</p>
               <p data-stack-meta className="flex items-baseline justify-end gap-ds-md text-label uppercase text-muted-foreground md:justify-between" data-oid="56f15cbfe0" data-oid-shared="true" data-oid-instance-targetable="true">
                 <span className="hidden md:inline" data-oid="3feebd4caf" data-oid-shared="true" data-oid-instance-targetable="true">{project.year}</span>
-                <span className="text-foreground underline-offset-4 group-hover:underline" data-oid="96e7749c78" data-oid-shared="true" data-oid-instance-targetable="true">{String(index + 1).padStart(2, "0")}</span>
+                <span className="text-foreground underline-offset-4 group-hover:underline" data-oid="96e7749c78" data-oid-shared="true" data-oid-instance-targetable="true">{numbers?.get(project.id) ?? String(index + 1).padStart(2, "0")}</span>
               </p>
             </Link>
 
