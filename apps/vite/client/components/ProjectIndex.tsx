@@ -41,29 +41,33 @@ export function ProjectIndex() {
   )
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] pt-ds-2xl md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
+    <section id="projects" aria-labelledby="projects-title" data-design-section="" data-design-id="section:projects" className="scroll-mt-[66px] pt-ds-2xl md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:d55973394ef5">
       <div className="flex flex-wrap items-baseline justify-between gap-ds-md mx-ds-md border-b border-foreground pb-ds-md md:mx-[20px] md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,0.6fr)_40px] md:gap-x-ds-lg lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.75fr)_minmax(0,0.65fr)_40px]" data-oid="c774cd34f2">
-        <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em] md:col-start-1 md:row-start-1" data-oid="343febc27e">
+        <h2 id="projects-title" data-type-role="section-heading" data-design-id="projects-heading" className="text-[16px] font-semibold tracking-[-0.02em] md:col-start-1 md:row-start-1" data-oid="343febc27e">
           Projects <span className="text-muted-foreground" data-oid="f8fe99b1e4" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text">({count})</span>
         </h2>
         <div className="flex items-baseline justify-end gap-ds-md md:col-start-1 md:row-start-1 md:justify-self-end md:pr-ds-lg" role="group" aria-label="Project view" data-oid="e69c09c8f4">
           <button
             type="button"
             aria-pressed={view === "images"}
+            data-type-role="button"
+            data-design-id="button:images"
             onClick={() => setView("images")}
             className="text-[16px] font-semibold tracking-[-0.02em] text-muted-foreground underline-offset-[5px] transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="35dff01e99"
           >
             Images
           </button>
         </div>
-        <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="73c6529ea1">Category</p>
-        <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="199f687d54">Year</p>
+        <p data-type-role="metadata" className="hidden text-label uppercase text-muted-foreground md:block" data-oid="73c6529ea1">Category</p>
+        <p data-type-role="metadata" className="hidden text-label uppercase text-muted-foreground md:block" data-oid="199f687d54">Year</p>
       </div>
 
-      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs mx-ds-md border-b border-border py-ds-sm md:mx-[20px]" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:0324863ad087">
+      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs mx-ds-md border-b border-border py-ds-sm md:mx-[20px]" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:1e7b4bbcce14">
         <button
           type="button"
           aria-pressed={activeFilter === "All"}
+          data-type-role="button"
+          data-design-id="button:filters"
           onClick={() => setFilter("All")}
           className="text-label uppercase text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="d938d56f4f" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text"
         >
@@ -74,6 +78,8 @@ export function ProjectIndex() {
             key={c}
             type="button"
             aria-pressed={activeFilter === c}
+            data-type-role="button"
+            data-design-id="button:filters"
             onClick={() => setFilter(c)}
             className="text-label uppercase text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground aria-pressed:text-foreground aria-pressed:underline" data-oid="75e82376ab" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:84a516841ba7|text|expression:40e05142537c|text"
           >

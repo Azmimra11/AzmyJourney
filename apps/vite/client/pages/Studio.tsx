@@ -11,6 +11,7 @@ import {
   Images,
   LayoutDashboard,
   Menu,
+  Palette,
   Settings,
   Sparkles,
   UserRound,
@@ -27,9 +28,10 @@ import { ContactPanel, NavigationPanel } from "../components/studio/ContactNavPa
 import { SettingsPanel } from "../components/studio/SettingsPanel"
 import { MediaLibraryPanel } from "../components/studio/MediaLibraryPanel"
 import { PreviewPanel } from "../components/studio/PreviewPanel"
+import { DesignSystemPanel } from "../components/studio/DesignSystemPanel"
 import { StatusDot } from "../components/studio/StudioKit"
 
-type Section = "dashboard" | "projects" | "profile" | "education" | "experience" | "skills" | "contact" | "navigation" | "settings" | "media"
+type Section = "dashboard" | "projects" | "profile" | "education" | "experience" | "skills" | "contact" | "navigation" | "settings" | "media" | "design"
 
 const SECTION_TITLES: Record<Section, string> = {
   dashboard: "Dashboard",
@@ -42,6 +44,7 @@ const SECTION_TITLES: Record<Section, string> = {
   navigation: "Navigation",
   settings: "Settings",
   media: "Media library",
+  design: "Design System",
 }
 
 const DEFAULT_PREVIEW: Record<Section, string> = {
@@ -55,6 +58,7 @@ const DEFAULT_PREVIEW: Record<Section, string> = {
   navigation: "/",
   settings: "/",
   media: "/",
+  design: "/",
 }
 
 const NAV_LINK =
@@ -128,6 +132,8 @@ export default function Studio() {
         return <SettingsPanel />
       case "media":
         return <MediaLibraryPanel />
+      case "design":
+        return <DesignSystemPanel previewOpen={previewOpen} onOpenPreview={() => setPreviewOpen(true)} />
       default:
         return <DashboardPanel onSave={save} onPublish={publish} />
     }
@@ -158,8 +164,9 @@ export default function Studio() {
             {navItem("skills", "Skills", Sparkles)}
             {navItem("contact", "Contact & social", ContactIcon)}
           </div>
-          <div className="flex flex-col gap-[2px]" data-oid="e6cfcbc8b4" data-oid-text-editable="false" data-oid-text-source="element:p|expression:6ea6fe236f96|expression:facd05208a88|expression:0ab605c6ebeb">
+          <div className="flex flex-col gap-[2px]" data-oid="e6cfcbc8b4" data-oid-text-editable="false" data-oid-text-source="element:p|expression:611fd5b3b51d|expression:6ea6fe236f96|expression:facd05208a88|expression:0ab605c6ebeb">
             <p className="px-ds-sm pb-ds-xs text-caption uppercase text-muted-foreground" data-oid="4c6a9928f1">Website</p>
+            {navItem("design", "Design System", Palette)}
             {navItem("navigation", "Navigation", Menu)}
             {navItem("settings", "Settings", Settings)}
             {navItem("media", "Media library", Images)}

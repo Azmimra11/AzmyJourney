@@ -42,7 +42,7 @@ export default function Information() {
 
   return (
     <PageShell>
-      <div className="overflow-x-clip" data-oid="7355265d97">
+      <div data-design-section="" data-design-id="section:information" className="overflow-x-clip" data-oid="7355265d97">
         {/* SECTION A — INTRODUCTION */}
         <motion.section variants={staggerParent} initial="hidden" animate="visible" aria-labelledby="info-title" className="px-ds-md pt-ds-xl md:px-[20px] md:pt-ds-2xl" data-oid="fb54909115">
           <motion.div variants={riseChild} className="grid grid-cols-2 items-baseline gap-ds-lg border-t border-foreground pt-ds-sm md:grid-cols-4" data-oid="311b4f7d21">
@@ -51,20 +51,20 @@ export default function Information() {
               Projects
             </Link>
             <p className="text-right text-[16px] font-semibold tracking-[-0.02em] md:text-left" data-oid="71bed9eaca">{profile.title}</p>
-            <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="73c6f72b5c">{profile.location}</p>
-            <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="b02855349f">{profile.age ? `{ ${profile.age} }` : ""}</p>
+            <p data-type-role="metadata" className="hidden text-label uppercase text-muted-foreground md:block" data-oid="73c6f72b5c">{profile.location}</p>
+            <p data-type-role="metadata" className="hidden text-label uppercase text-muted-foreground md:block" data-oid="b02855349f">{profile.age ? `{ ${profile.age} }` : ""}</p>
           </motion.div>
 
           <div ref={nameRef} className="mt-ds-2xl md:mt-ds-3xl" data-oid="8adb70832a">
             <h1 id="info-title" className="sr-only" data-oid="54d4cc0381">{profile.headline}</h1>
             <div aria-hidden="true" className="overflow-hidden" data-oid="d86ff5f079">
               <motion.div variants={maskChild} data-oid="17eb2cab3c">
-                <p data-scroll-x="-1" className="pb-[0.06em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="84018121f4">{firstLine}</p>
+                <p data-scroll-x="-1" data-type-role="page-heading" data-design-id="information-name" className="pb-[0.06em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="84018121f4">{firstLine}</p>
               </motion.div>
             </div>
             <div aria-hidden="true" className="overflow-hidden md:pl-[25%]" data-oid="46a92621cc">
               <motion.div variants={maskChild} data-oid="aee956ba6b">
-                <p data-scroll-x="1" className="pb-[0.08em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="fcaa9d3697">{secondLine}</p>
+                <p data-scroll-x="1" data-type-role="page-heading" data-design-id="information-name" className="pb-[0.08em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="fcaa9d3697">{secondLine}</p>
               </motion.div>
             </div>
           </div>
@@ -78,16 +78,16 @@ export default function Information() {
         <section aria-label="Introduction" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="c897a7bebd">
           <div className="grid grid-cols-1 gap-ds-xl md:grid-cols-4 md:gap-[20px]" data-oid="c7ffb8111e">
             <Reveal className="md:col-span-1">
-              <h2 className="border-t border-foreground pt-ds-sm text-label uppercase text-muted-foreground" data-oid="ad0a75076d">{"{ Introduction }"}</h2>
+              <h2 data-type-role="section-heading" data-design-id="information-headings" className="border-t border-foreground pt-ds-sm text-label uppercase text-muted-foreground" data-oid="ad0a75076d">{"{ Introduction }"}</h2>
             </Reveal>
             <div className="md:col-span-2" data-oid="c3f10825ff" data-oid-text-editable="false">
               <IntroWords text={profile.introduction} />
-              {profile.biography ? <p className="mt-ds-lg max-w-[60ch] whitespace-pre-line text-[17px] leading-[1.5] tracking-[-0.01em]" data-oid="4786e0d1c6">{profile.biography}</p> : null}
-              {profile.additionalBio ? <p className="mt-ds-md max-w-[60ch] whitespace-pre-line text-[17px] leading-[1.5] tracking-[-0.01em] text-muted-foreground" data-oid="29b414c720">{profile.additionalBio}</p> : null}
+              {profile.biography ? <p data-type-role="body" className="mt-ds-lg max-w-[60ch] whitespace-pre-line text-[17px] leading-[1.5] tracking-[-0.01em]" data-oid="4786e0d1c6">{profile.biography}</p> : null}
+              {profile.additionalBio ? <p data-type-role="body" className="mt-ds-md max-w-[60ch] whitespace-pre-line text-[17px] leading-[1.5] tracking-[-0.01em] text-muted-foreground" data-oid="29b414c720">{profile.additionalBio}</p> : null}
             </div>
             <div className="md:col-span-1" data-oid="20c467af31">
               <Media media={portrait} eager scroll="reveal" speed={0.6} />
-              <p className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="edf7e8b997">{`${profile.fullName} — ${profile.location}`}</p>
+              <p data-type-role="caption" className="mt-ds-sm text-label uppercase text-muted-foreground" data-oid="edf7e8b997">{`${profile.fullName} — ${profile.location}`}</p>
             </div>
           </div>
         </section>
@@ -95,7 +95,7 @@ export default function Information() {
         {/* SECTION B — EDUCATION */}
         <section aria-labelledby="education-title" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="80029d50d8">
           <div className="grid grid-cols-1 gap-ds-md border-t border-foreground pt-ds-sm md:grid-cols-4 md:gap-ds-lg" data-oid="b2b2eeb5b4">
-            <h2 id="education-title" className="text-label uppercase text-muted-foreground" data-oid="e543fe421f">{"{ Education }"}</h2>
+            <h2 id="education-title" data-type-role="section-heading" data-design-id="information-headings" className="text-label uppercase text-muted-foreground" data-oid="e543fe421f">{"{ Education }"}</h2>
             <div className="flex flex-col gap-ds-xl md:col-span-3" data-oid="c0f84d816a">
               {education.map((ed) =>
               <div key={ed.id} className="grid grid-cols-1 gap-ds-md md:grid-cols-3 md:gap-ds-lg" data-oid="fb87a8dc88" data-oid-shared="true" data-oid-instance-targetable="true">
@@ -119,7 +119,7 @@ export default function Information() {
         <section aria-labelledby="experience-title" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="79ddd9c38f">
           <div className="grid grid-cols-1 gap-ds-md border-t border-foreground pt-ds-sm md:grid-cols-4 md:gap-ds-lg" data-oid="94354bc48a">
             <div data-oid="ac2834fd02">
-              <h2 id="experience-title" className="text-label uppercase text-muted-foreground" data-oid="2de1ade08a">{"{ Experience }"}</h2>
+              <h2 id="experience-title" data-type-role="section-heading" data-design-id="information-headings" className="text-label uppercase text-muted-foreground" data-oid="2de1ade08a">{"{ Experience }"}</h2>
               <p className="mt-ds-sm text-[16px] font-semibold tracking-[-0.02em]" data-oid="5807bd4a1b">{`${String(experience.length).padStart(2, "0")} roles${span ? `, ${span}` : ""}`}</p>
             </div>
             <ExperienceList items={experienceItems} />
@@ -129,7 +129,7 @@ export default function Information() {
         {/* SECTION D — KEY SKILLS */}
         <section aria-labelledby="skills-title" className="px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="bd3bd94868">
           <div className="mb-ds-md flex items-baseline justify-between gap-ds-lg" data-oid="933b13331b">
-            <h2 id="skills-title" className="text-label uppercase text-muted-foreground" data-oid="7aebaa0e8f">{"{ Key Skills }"}</h2>
+            <h2 id="skills-title" data-type-role="section-heading" data-design-id="information-headings" className="text-label uppercase text-muted-foreground" data-oid="7aebaa0e8f">{"{ Key Skills }"}</h2>
             <p className="text-label uppercase text-muted-foreground" data-oid="a415a3425f">{`${String(skills.length).padStart(2, "0")} disciplines`}</p>
           </div>
           <SkillsList skills={skillItems} />

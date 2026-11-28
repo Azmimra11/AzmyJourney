@@ -10,6 +10,7 @@
 import { useSyncExternalStore } from "react"
 import type { CmsDoc, MediaRecord } from "./cmsTypes"
 import { createSeed, normalizeDoc } from "./cmsSeed"
+import { snapshotOf } from "./designTypes"
 import { collectGarbage, isLibraryRef, libraryId, newMediaId, putFile, setMediaRecords } from "../lib/mediaLibrary"
 
 const STORAGE_KEY = "portfolio.cms.v1"
@@ -265,6 +266,21 @@ function referencedMediaIds() {
   return keep
 }
 
+/**
+ * When the design changed since the last save, remember the previously saved
+ * design so Studio → Design System can restore it.
+ */
+function withDesignHistory(doc: CmsDoc): CmsDoc {
+  const before = stored.draft.design
+  if (!before) return doc
+  const prev = snapshotOf(before)
+  const next = snapshotOf(doc.design)
+  if (JSON.stringify(prev) === JSON.stringify(next)) return doc
+  const savedAt = stored.meta.draftSavedAt ?? stored.meta.publishedAt ?? new Date().toISOString()
+  const history = [{ savedAt, design: prev }, ...(doc.design.history ?? [])].slice(0, 8)
+  return { ...doc, design: { ...doc.design, history } }
+}
+
 /* ─────────────── hooks ─────────────── */
 
 /** Content for public pages: the published site (or the draft inside Studio's preview). */
@@ -302,6 +318,7 @@ export const cms = {
     emit()
   },
   saveDraft(): boolean {
+    draft = withDesignHistory(draft)
     const ok = persist({ ...stored, draft, meta: { ...stored.meta, draftSavedAt: new Date().toISOString() } })
     if (ok) dirty = false
     emit()
@@ -309,6 +326,7 @@ export const cms = {
   },
   publish(): boolean {
     const now = new Date().toISOString()
+    draft = withDesignHistory(draft)
     const ok = persist({ draft, published: structuredClone(draft), meta: { draftSavedAt: now, publishedAt: now } })
     if (ok) {
       dirty = false
@@ -331,7 +349,8 @@ export const cms = {
   },
   /** Replace the draft with the built-in starter content (not saved until you save / publish). */
   resetToDefaults() {
-    draft = { ...createSeed(false), media: draft.media }
+    // Content reset only — the Design System has its own reset.
+    draft = { ...createSeed(false), media: draft.media, design: draft.design }
     dirty = true
     emit()
   },

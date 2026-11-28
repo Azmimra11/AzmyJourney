@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react"
-import { Monitor, RotateCw, Smartphone, X } from "lucide-react"
+import { Monitor, RotateCw, Smartphone, Tablet, X } from "lucide-react"
 import { useDraft } from "../../content/cmsStore"
 
-type Device = "desktop" | "mobile"
+type Device = "desktop" | "tablet" | "mobile"
 const SIZES: Record<Device, { width: number; height: number }> = {
   desktop: { width: 1440, height: 900 },
+  tablet: { width: 834, height: 1112 },
   mobile: { width: 390, height: 844 },
 }
 
@@ -28,7 +29,7 @@ export function PreviewPanel({ path, onPathChange, onClose }: { path: string; on
   }, [])
 
   const size = SIZES[device]
-  const scale = box.width ? Math.min(1, box.width / size.width, device === "mobile" ? box.height / size.height : 1) : 0
+  const scale = box.width ? Math.min(1, box.width / size.width, device !== "desktop" ? box.height / size.height : 1) : 0
   const frameHeight = device === "desktop" && scale ? box.height / scale : size.height
   const base = import.meta.env.BASE_URL.replace(/\/$/, "")
   const src = `${base}${path === "/" ? "/" : path}?preview=draft`
@@ -56,6 +57,9 @@ export function PreviewPanel({ path, onPathChange, onClose }: { path: string; on
             <button type="button" aria-pressed={device === "desktop"} aria-label="Desktop" onClick={() => setDevice("desktop")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="79c11cd344">
               <Monitor className="h-[14px] w-[14px]" aria-hidden="true" data-oid="c58cfe0aed" />
             </button>
+            <button type="button" aria-pressed={device === "tablet"} aria-label="Tablet" onClick={() => setDevice("tablet")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="8e81ae5ec9">
+              <Tablet className="h-[14px] w-[14px]" aria-hidden="true" data-oid="52803fbbd9" />
+            </button>
             <button type="button" aria-pressed={device === "mobile"} aria-label="Mobile" onClick={() => setDevice("mobile")} className="p-ds-sm text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="39cfa3f1e0">
               <Smartphone className="h-[14px] w-[14px]" aria-hidden="true" data-oid="caab960082" />
             </button>
@@ -78,8 +82,8 @@ export function PreviewPanel({ path, onPathChange, onClose }: { path: string; on
           </div>
         ) : null}
       </div>
-      <p className="border-t border-border bg-background px-ds-md py-ds-xs text-caption text-muted-foreground" data-oid="7989387b5e" data-oid-text-editable="false" data-oid-text-source="expression:ccd74bf407a0|text|expression:43511b0cbfef|text">
-        {device === "desktop" ? "1440px desktop" : "390px mobile"} · {Math.round(scale * 100)}% · Updates as you type
+      <p className="border-t border-border bg-background px-ds-md py-ds-xs text-caption text-muted-foreground" data-oid="7989387b5e" data-oid-text-editable="false" data-oid-text-source="expression:e203f133a259|text|expression:43511b0cbfef|text">
+        {device === "desktop" ? "1440px desktop" : device === "tablet" ? "834px tablet" : "390px mobile"} · {Math.round(scale * 100)}% · Updates as you type
       </p>
     </aside>
   )

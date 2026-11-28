@@ -125,10 +125,10 @@ export function ProjectStack({ projects, numbers }: { projects: Project[]; numbe
                       <Media media={project.thumbnail} className={chapterHeight(project.thumbnail)} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
                     )}
                     <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md px-ds-md pt-ds-sm md:px-[20px]" data-oid="7cedd7d55a" data-oid-shared="true" data-oid-instance-targetable="true">
-                      <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="1d56bc69a1" data-oid-shared="true" data-oid-instance-targetable="true">
+                      <p data-type-role="caption" className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="1d56bc69a1" data-oid-shared="true" data-oid-instance-targetable="true">
                         {project.description}
                       </p>
-                      <span className="text-label uppercase text-muted-foreground" data-oid="1aac0a909c" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:8a62d78b5474|text|expression:a4a7f38dc583">
+                      <span data-type-role="metadata" className="text-label uppercase text-muted-foreground" data-oid="1aac0a909c" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:8a62d78b5474|text|expression:a4a7f38dc583">
                         {project.category} — {project.year}
                       </span>
                     </div>

@@ -11,7 +11,7 @@
  *    layers read for a subtle, readable speed response.
  * prefers-reduced-motion disables smoothing, scenes and velocity: content stays static.
  */
-import { useLayoutEffect, type DependencyList, type RefObject } from "react"
+import { useLayoutEffect, useSyncExternalStore, type DependencyList, type RefObject } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Lenis from "lenis"
@@ -106,6 +106,37 @@ export function requestScrollRefresh(delay = 80) {
   refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), delay)
 }
 
+/* ─────────────── global motion default (Studio → Design System) ─────────────── */
+
+let globalScale = 1
+let globalVersion = 0
+const globalListeners = new Set<() => void>()
+
+/**
+ * Multiplier for every *default* scroll scene (1 = current). Scenes that opt out
+ * with `{ global: false }` — per-project / per-image display settings — ignore it.
+ */
+export function setGlobalScrollScale(value: number) {
+  const next = Math.max(0, Math.min(2, Number.isFinite(value) ? value : 1))
+  if (next === globalScale) return
+  globalScale = next
+  globalVersion++
+  globalListeners.forEach((l) => l())
+  requestScrollRefresh(120)
+}
+
+function useGlobalScrollVersion(enabled: boolean) {
+  const version = useSyncExternalStore(
+    (l) => {
+      globalListeners.add(l)
+      return () => globalListeners.delete(l)
+    },
+    () => globalVersion,
+    () => globalVersion,
+  )
+  return enabled ? version : 0
+}
+
 export type ScrollMotionContext = {
   root: HTMLElement
   /** 1 on desktop, reduced on tablet, minimal on mobile. Multiply distances by it. */
@@ -124,8 +155,12 @@ export function useScrollMotion<T extends HTMLElement>(
   ref: RefObject<T | null>,
   setup: (ctx: ScrollMotionContext) => void,
   deps: DependencyList = [],
+  options: { global?: boolean } = {},
 ) {
+  const useGlobal = options.global !== false
+  const version = useGlobalScrollVersion(useGlobal)
   useLayoutEffect(() => {
+    const scale = useGlobal ? globalScale : 1
     const root = ref.current
     if (!root) return
     const mm = gsap.matchMedia(root)
@@ -141,7 +176,7 @@ export function useScrollMotion<T extends HTMLElement>(
         if (c.reduce) return
         setup({
           root,
-          intensity: c.isDesktop ? 1 : c.isTablet ? 0.6 : 0.35,
+          intensity: (c.isDesktop ? 1 : c.isTablet ? 0.6 : 0.35) * scale,
           isDesktop: c.isDesktop,
           isTablet: c.isTablet,
           isMobile: c.isMobile,
@@ -150,5 +185,5 @@ export function useScrollMotion<T extends HTMLElement>(
     )
     return () => mm.revert()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
+  }, [...deps, version])
 }

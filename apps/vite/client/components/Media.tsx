@@ -140,6 +140,7 @@ export function Media({ media, className, eager = false, zoomOnHover = false, sc
   return (
     <div
       ref={rootRef}
+      data-design-image=""
       className={cn("relative w-full overflow-hidden bg-muted", className)}
       style={{ aspectRatio }} data-oid="0b1e46309c" data-oid-component-root="true" data-oid-style-dynamic="aspectRatio" data-oid-classname-dynamic="true"
     >

@@ -38,7 +38,7 @@ export function IntroWords({ text }: { text: string }) {
 
   const words = text.split(" ")
   return (
-    <p ref={ref} className="text-[24px] font-medium leading-[1.2] tracking-[-0.03em] md:text-[32px] xl:text-[40px]" data-oid="fb70428e64" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <p ref={ref} data-type-role="body" data-design-id="information-intro" className="text-[24px] font-medium leading-[1.2] tracking-[-0.03em] md:text-[32px] xl:text-[40px]" data-oid="fb70428e64" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
       {words.map((w, i) => (
         <span key={i} data-word="" data-oid="5c414636ef" data-oid-shared="true" data-oid-instance-targetable="true" data-oid-text-editable="false" data-oid-text-source="expression:aff024fe4ab0|expression:afb607516146">
           {w}
@@ -88,7 +88,7 @@ export function ExperienceList({ items }: { items: ExperienceItem[] }) {
           <span className="text-label uppercase text-muted-foreground" data-oid="3d7f423b96" data-oid-shared="true" data-oid-instance-targetable="true">{`{${pad(index)}}`}</span>
           <h3 className="text-[20px] font-medium leading-[1.15] tracking-[-0.03em] md:text-[28px]" data-oid="f373829f81" data-oid-shared="true" data-oid-instance-targetable="true">{item.position}</h3>
           <p className="col-start-2 text-[16px] font-medium tracking-[-0.01em] text-muted-foreground md:col-start-auto" data-oid="a71db4e2ea" data-oid-shared="true" data-oid-instance-targetable="true">{item.organization}</p>
-          <p className="col-start-2 text-label uppercase text-muted-foreground md:col-start-auto md:text-right" data-oid="e6a4c1c93f" data-oid-shared="true" data-oid-instance-targetable="true">
+          <p data-type-role="metadata" className="col-start-2 text-label uppercase text-muted-foreground md:col-start-auto md:text-right" data-oid="e6a4c1c93f" data-oid-shared="true" data-oid-instance-targetable="true">
             <time data-oid="e81473dd76" data-oid-shared="true" data-oid-instance-targetable="true">{item.date}</time>
           </p>
           {item.description ? (

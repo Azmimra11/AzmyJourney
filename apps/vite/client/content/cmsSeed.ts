@@ -7,6 +7,7 @@ import type { CmsDoc, Experience, Skill } from "./cmsTypes"
 import { defaultProjects, projectCategories, type Project } from "./projects"
 import { profile as resume } from "./profile"
 import { parseCollection } from "./projectSchema"
+import { defaultDesign, normalizeDesign } from "./designTypes"
 
 const LEGACY_PROJECTS_KEY = "portfolio.projects.v3"
 
@@ -131,6 +132,7 @@ export function createSeed(useLegacy = true): CmsDoc {
       { id: "n-contact", label: "Contact", shortLabel: "", to: "/contact", visible: true },
     ],
     media: [],
+    design: defaultDesign(),
   }
 }
 
@@ -173,5 +175,6 @@ export function normalizeDoc(raw: unknown, seed: CmsDoc = createSeed(false)): Cm
     contact: { ...seed.contact, ...contact, socials: arr(contact.socials, seed.contact.socials) } as CmsDoc["contact"],
     navigation: arr(r.navigation, seed.navigation),
     media: arr(r.media, []),
+    design: normalizeDesign(r.design),
   }
 }

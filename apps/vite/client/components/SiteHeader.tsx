@@ -92,6 +92,7 @@ export function SiteHeader() {
   return (
     <header
       data-scrolled={scrolled}
+      data-design-id="section:nav"
       className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-background transition-[border-color,background-color] duration-500 data-[scrolled=true]:border-foreground data-[scrolled=true]:bg-background/90 data-[scrolled=true]:backdrop-blur-md" data-oid="3b4463436a" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
 
       <nav

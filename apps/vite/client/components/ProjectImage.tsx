@@ -77,6 +77,8 @@ export function ProjectImage({ media, display, className, eager = false, demo = 
       )
     },
     [motionKey, src],
+    // Per-image Studio settings own this motion — global Design System motion never scales it.
+    { global: false },
   )
 
   // Studio preview loop — same values, played back and forth on a timer.
@@ -111,6 +113,7 @@ export function ProjectImage({ media, display, className, eager = false, demo = 
   return (
     <div
       ref={frameRef}
+      data-design-image=""
       data-fit={d.fit}
       style={frameRatio ? { aspectRatio: frameRatio } : undefined}
       className={cn("relative w-full overflow-hidden bg-muted data-[fit=contain]:bg-background", className)} data-oid="88e763b243" data-oid-component-root="true" data-oid-classname-dynamic="true" data-oid-style-dynamic="*"

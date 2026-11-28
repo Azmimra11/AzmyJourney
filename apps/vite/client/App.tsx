@@ -13,6 +13,7 @@ import NotFound from "./pages/NotFound"
 import { SiteHeader } from "./components/SiteHeader"
 import { CustomCursor } from "./components/CustomCursor"
 import { SiteMeta } from "./components/SiteMeta"
+import { DesignRuntime } from "./components/DesignRuntime"
 import { requestScrollRefresh, scrollToTarget, startScrollEngine } from "./lib/scrollMotion"
 
 function AnimatedRoutes() {
@@ -55,6 +56,7 @@ export default function App() {
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <SiteMeta />
+        <DesignRuntime />
         <PublicChrome>
           <SiteHeader />
         </PublicChrome>

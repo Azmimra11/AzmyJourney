@@ -4,6 +4,7 @@
  * Media fields hold a path, a URL, or a media-library reference ("media:<id>").
  */
 import type { MediaAsset, Project } from "./projects"
+import type { DesignSystem } from "./designTypes"
 
 export type { MediaAsset, Project }
 
@@ -113,4 +114,6 @@ export type CmsDoc = {
   contact: Contact
   navigation: NavItem[]
   media: MediaRecord[]
+  /** Studio → Design System: global typography, colours, layout and motion defaults. */
+  design: DesignSystem
 }

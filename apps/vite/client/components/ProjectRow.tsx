@@ -16,7 +16,7 @@ export function ProjectRowCells({ project, number, titleClassName }: { project: 
     <>
       {/* The title cell clips, so the enlarged (scaled) title can never spill into the category column. */}
       <span className="min-w-0 overflow-hidden" data-oid="a55d248bf5">
-        <span data-stack-title className={cn("block origin-left truncate will-change-transform", titleClassName)} data-oid="9ebd575bc5" data-oid-classname-dynamic="true">
+        <span data-stack-title data-design-id={`project-title:${project.id}`} className={cn("block origin-left truncate will-change-transform", titleClassName)} data-oid="9ebd575bc5" data-oid-classname-dynamic="true">
           {project.title}
         </span>
       </span>
