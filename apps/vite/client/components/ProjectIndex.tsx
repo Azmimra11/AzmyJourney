@@ -59,7 +59,7 @@ export function ProjectIndex() {
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="52a76f9edd">Year</p>
       </div>
 
-      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs border-b border-border py-ds-sm" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:aa7a0556d5a9">
+      <div role="group" aria-label="Filter projects by category" className="flex flex-wrap items-baseline gap-x-ds-md gap-y-ds-xs border-b border-border py-ds-sm" data-oid="db78862bbf" data-oid-text-editable="false" data-oid-text-source="element:button|expression:0324863ad087">
         <button
           type="button"
           aria-pressed={activeFilter === "All"}

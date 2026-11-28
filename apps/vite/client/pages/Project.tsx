@@ -78,7 +78,7 @@ export default function Project() {
               <h1 className="pb-[0.08em] text-[56px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="5e7f7719cb">{project.title}</h1>
             </motion.div>
           </div>
-          <motion.div variants={riseChild} className="mt-ds-lg grid grid-cols-1 md:grid-cols-4" data-oid="18592a2b58" data-oid-text-editable="false" data-oid-text-source="expression:930e8163c916|element:p">
+          <motion.div variants={riseChild} className="mt-ds-lg grid grid-cols-1 md:grid-cols-4" data-oid="18592a2b58" data-oid-text-editable="false" data-oid-text-source="expression:4fcd00e88439|element:p">
             {project.subtitle ? (
               <p className="mb-ds-sm text-label uppercase text-muted-foreground md:col-span-2 md:col-start-2" data-oid="3aa4399a4c">{project.subtitle}</p>
             ) : null}
@@ -94,7 +94,7 @@ export default function Project() {
           <div className="grid grid-cols-1 gap-ds-xl border-t border-foreground pt-ds-md md:grid-cols-4 md:gap-ds-lg" data-oid="7842d895f7" data-oid-text-editable="false">
             <Reveal>
               <h2 className="text-label uppercase text-muted-foreground" data-oid="c9757c3018">Details</h2>
-              <dl className="mt-ds-md flex flex-col gap-ds-md" data-oid="707979d8aa" data-oid-text-editable="false" data-oid-text-source="expression:c152cf329753|element:div|element:div|expression:e7d082db6a17|expression:7e6b3a869c77">
+              <dl className="mt-ds-md flex flex-col gap-ds-md" data-oid="707979d8aa" data-oid-text-editable="false" data-oid-text-source="expression:c152cf329753|element:div|element:div|expression:0d5472137ecc|expression:7e6b3a869c77">
                 {project.client ? (
                 <div data-oid="3b95076b22">
                   <dt className="text-label uppercase text-muted-foreground" data-oid="6d118d9974">Client</dt>
@@ -110,7 +110,7 @@ export default function Project() {
                   <dd className="text-[16px] font-medium tracking-[-0.01em]" data-oid="d0a5ac8b32">{project.category}</dd>
                 </div>
                 {roles.length ? (
-                  <div data-oid="101423412c" data-oid-text-editable="false" data-oid-text-source="element:dt|expression:cd2f5527eee0">
+                  <div data-oid="101423412c" data-oid-text-editable="false" data-oid-text-source="element:dt|expression:8e93e47a5087">
                     <dt className="text-label uppercase text-muted-foreground" data-oid="e75692dc78">Role</dt>
                     {roles.map((r, i) => (
                       <dd key={i} className="text-[16px] font-medium tracking-[-0.01em]" data-oid="6e76c234e6" data-oid-shared="true" data-oid-instance-targetable="true">{r}</dd>
