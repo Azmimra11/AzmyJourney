@@ -5,6 +5,7 @@ import { layoutClass, type Project } from "../content/projects"
 import { useVisibleProjects } from "../content/projectStore"
 import { Media } from "./Media"
 import { Reveal } from "./Reveal"
+import { ProjectStack } from "./ProjectStack"
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 
 type View = "images" | "list"
@@ -15,7 +16,7 @@ export function ProjectIndex() {
   const count = String(visibleProjects.length).padStart(2, "0")
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:1eca00c467c7">
+    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-[66px] px-ds-md pt-ds-2xl md:px-[20px] md:pt-ds-3xl" data-oid="ec612775bc" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:2b9a54ca4358">
       <div className="grid grid-cols-2 items-baseline gap-ds-lg border-b border-foreground pb-ds-md md:grid-cols-4" data-oid="c774cd34f2">
         <h2 id="projects-title" className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="343febc27e">
           Projects <span className="text-muted-foreground" data-oid="f8fe99b1e4" data-oid-text-editable="false" data-oid-text-source="text|expression:ee9f38e186ba|text">({count})</span>
@@ -42,36 +43,37 @@ export function ProjectIndex() {
         <p className="hidden text-label uppercase text-muted-foreground md:block" data-oid="52a76f9edd">Year</p>
       </div>
 
-      {view === "images" ? <ImagesView projects={visibleProjects} /> : <ListView projects={visibleProjects} />}
+      {view === "images" ? <ProjectStack projects={visibleProjects} /> : <ListView projects={visibleProjects} />}
     </section>
   )
 }
 
-function ImagesView({ projects: visibleProjects }: { projects: Project[] }) {
+/** Previous flat grid presentation — kept as an alternative to the persistent stack. */
+export function GridView({ projects: visibleProjects }: { projects: Project[] }) {
   return (
-    <div className="grid grid-cols-1 gap-x-[20px] gap-y-ds-2xl pt-ds-xl md:grid-cols-12 md:gap-y-ds-3xl md:pt-ds-2xl" data-oid="a2452ba13b" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
+    <div className="grid grid-cols-1 gap-x-[20px] gap-y-ds-2xl pt-ds-xl md:grid-cols-12 md:gap-y-ds-3xl md:pt-ds-2xl" data-oid="a2452ba13b" data-oid-component-root="true">
       {visibleProjects.map((project, index) => (
         <Reveal key={project.id} className={`col-span-1 ${layoutClass(project, index)}`} delay={index % 2 === 1 ? 0.12 : 0}>
           <Link
             to={`/projects/${project.slug}`}
             data-cursor="View project"
-            className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground" data-oid="e27fcb46a5" data-oid-shared="true"
+            className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground" data-oid="e27fcb46a5" data-oid-shared="true" data-oid-instance-targetable="true"
           >
-            <div className="mb-ds-sm flex items-baseline justify-between gap-ds-md border-t border-foreground pt-ds-sm" data-oid="2296e9ec46" data-oid-shared="true">
-              <p className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="7e77355427" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:3babdf0ec92c|element:span">
+            <div className="mb-ds-sm flex items-baseline justify-between gap-ds-md border-t border-foreground pt-ds-sm" data-oid="2296e9ec46" data-oid-shared="true" data-oid-instance-targetable="true">
+              <p className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="7e77355427" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:3babdf0ec92c|element:span" data-oid-instance-targetable="true">
                 {project.client}
-                <span className="text-muted-foreground" data-oid="f873c74c40" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="text|expression:06d0e969d99c"> / {project.title}</span>
+                <span className="text-muted-foreground" data-oid="f873c74c40" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="text|expression:06d0e969d99c" data-oid-instance-targetable="true"> / {project.title}</span>
               </p>
-              <p className="shrink-0 text-label uppercase text-muted-foreground" data-oid="b9d2e681d9" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:8a62d78b5474|text|expression:a4a7f38dc583">
+              <p className="shrink-0 text-label uppercase text-muted-foreground" data-oid="b9d2e681d9" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="expression:8a62d78b5474|text|expression:a4a7f38dc583" data-oid-instance-targetable="true">
                 {project.category} — {project.year}
               </p>
             </div>
             <Media media={project.thumbnail} eager={index === 0} zoomOnHover scroll="reveal" speed={index % 2 === 1 ? 1.3 : 0.8} />
-            <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md pt-ds-sm" data-oid="54e3548564" data-oid-shared="true">
-              <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="4e7d22a28d" data-oid-shared="true">
+            <div className="grid grid-cols-[1fr_auto] items-start gap-ds-md pt-ds-sm" data-oid="54e3548564" data-oid-shared="true" data-oid-instance-targetable="true">
+              <p className="max-w-[52ch] text-[15px] leading-[1.4] tracking-[-0.01em] text-muted-foreground transition-colors duration-500 group-hover:text-foreground md:translate-y-[6px] md:opacity-0 md:transition-[opacity,transform,color] md:duration-500 md:group-hover:translate-y-0 md:group-hover:opacity-100" data-oid="4e7d22a28d" data-oid-shared="true" data-oid-instance-targetable="true">
                 {project.description}
               </p>
-              <span className="text-label uppercase underline-offset-4 group-hover:underline" data-oid="5bba69e8ce" data-oid-shared="true">
+              <span className="text-label uppercase underline-offset-4 group-hover:underline" data-oid="5bba69e8ce" data-oid-shared="true" data-oid-instance-targetable="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
             </div>
