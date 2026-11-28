@@ -70,7 +70,7 @@ export function Hero() {
         <motion.div variants={maskChild} data-oid="7cc64c15e3">
           <h1
             id="hero-title"
-            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={{ fontSize: "250px", textAlign: "center" }}>{profile.headline}
+            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={{ textAlign: "center", fontSize: "230px" }}>{profile.headline}
 
 
           </h1>
