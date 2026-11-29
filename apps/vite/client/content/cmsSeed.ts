@@ -8,6 +8,7 @@ import { defaultProjects, projectCategories, type Project } from "./projects"
 import { profile as resume } from "./profile"
 import { parseCollection } from "./projectSchema"
 import { defaultDesign, normalizeDesign } from "./designTypes"
+import { defaultHeadlineStyle, normalizeHeadlineStyle } from "./headline"
 
 const LEGACY_PROJECTS_KEY = "portfolio.projects.v3"
 
@@ -87,7 +88,10 @@ export function createSeed(useLegacy = true): CmsDoc {
       shortIntro:
         "Multidisciplinary designer and art director building identities, editorial systems and moving images for culture, fashion and independent brands.",
       biography: "",
-      headline: resume.name,
+      mainHeadline: resume.name,
+      mainHeadlineStyle: defaultHeadlineStyle(),
+      introductionHeadline: resume.name,
+      introductionHeadlineStyle: defaultHeadlineStyle(),
       introduction: resume.introduction,
       additionalBio: "",
       photo: { ...resume.portrait },
@@ -146,11 +150,24 @@ export function normalizeDoc(raw: unknown, seed: CmsDoc = createSeed(false)): Cm
   const profile = obj(r.profile)
   const contact = obj(r.contact)
   let projects = seed.projects
-  try {
-    if (r.projects) projects = parseCollection(r.projects)
-  } catch {
-    /* keep seed projects */
+  if (Array.isArray(r.projects)) {
+    try {
+      projects = parseCollection(r.projects)
+    } catch {
+      // Keep every valid project instead of silently replacing the whole list with the seed.
+      const valid = r.projects.flatMap((p) => {
+        try {
+          return parseCollection([p])
+        } catch {
+          return []
+        }
+      })
+      if (valid.length || r.projects.length === 0) projects = valid
+    }
   }
+  // Legacy docs had one shared `headline`; split it into two independent fields.
+  const legacyHeadline = typeof profile.headline === "string" ? profile.headline : null
+  const str = (v: unknown, fallback: string) => (typeof v === "string" ? v : fallback)
   return {
     version: 1,
     settings: {
@@ -165,6 +182,10 @@ export function normalizeDoc(raw: unknown, seed: CmsDoc = createSeed(false)): Cm
       photo: { ...seed.profile.photo, ...obj(profile.photo) },
       introImage: { ...seed.profile.introImage, ...obj(profile.introImage) },
       disciplines: arr(profile.disciplines, seed.profile.disciplines),
+      mainHeadline: str(profile.mainHeadline, legacyHeadline ?? seed.profile.mainHeadline),
+      mainHeadlineStyle: normalizeHeadlineStyle(profile.mainHeadlineStyle),
+      introductionHeadline: str(profile.introductionHeadline, legacyHeadline ?? seed.profile.introductionHeadline),
+      introductionHeadlineStyle: normalizeHeadlineStyle(profile.introductionHeadlineStyle),
     } as CmsDoc["profile"],
     projects,
     categories: arr(r.categories, seed.categories),

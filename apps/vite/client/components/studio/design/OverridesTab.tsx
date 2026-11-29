@@ -94,7 +94,7 @@ export function OverridesTab({ design, setDesign, doc }: { design: DesignSystem;
           <p className="text-caption text-muted-foreground" data-oid="909148c923">Customize one element or section. Overrides always win over the global style, and later global changes never overwrite them.</p>
           <p className="text-label uppercase" data-oid="0c980a24b7" data-oid-text-editable="false" data-oid-text-source="expression:40bbc30d56c9|text">{customCount} customized</p>
         </div>
-        <div className="flex flex-col gap-ds-lg lg:col-span-3" data-oid="8df9749f77" data-oid-text-editable="false" data-oid-text-source="element:div|expression:523856ea48f7|expression:4da708bb16ed">
+        <div className="flex flex-col gap-ds-lg lg:col-span-3" data-oid="8df9749f77" data-oid-text-editable="false" data-oid-text-source="element:div|expression:4b095ef5cfa3|expression:9ac8e59bb58b">
           <div className="ds-field" data-oid="34c8b6e06a">
             <label htmlFor="override-search" className="ds-field-label" data-oid="f85fe74ab2">Find an element</label>
             <input id="override-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. Contact, Projects, a project title…" className="ds-input" data-oid="80c03b573c" />
@@ -111,12 +111,12 @@ export function OverridesTab({ design, setDesign, doc }: { design: DesignSystem;
                     const custom = ov?.mode === "custom"
                     const open = custom && openId === target.id
                     return (
-                      <li key={target.id} data-index={index} className="border-t border-border py-ds-sm" data-oid="72e4f65563" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:81b8aa433dc6|expression:d96d9993ae61">
+                      <li key={target.id} data-index={index} className="border-t border-border py-ds-sm" data-oid="72e4f65563" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:ae350f253aee|expression:0757dd5ec23b">
                         <div className="flex flex-wrap items-center justify-between gap-ds-sm" data-oid="2d29a080aa" data-oid-shared="true">
                           <button type="button" disabled={!custom} onClick={() => setOpenId(open ? null : target.id)} className="min-w-0 truncate text-left text-[15px] font-medium tracking-[-0.01em] disabled:cursor-default" data-oid="82327545dc" data-oid-shared="true">
                             {target.label}
                           </button>
-                          <div className="flex items-center gap-ds-sm" data-oid="652b929ea8" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:354d893e513f">
+                          <div className="flex items-center gap-ds-sm" data-oid="652b929ea8" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:div|expression:0152228643a7">
                             <div role="group" aria-label={`${target.label} style source`} className="flex border border-border" data-oid="9629a4e5eb" data-oid-shared="true">
                               <button type="button" aria-pressed={!custom} onClick={() => setMode(target.id, "global")} className="px-ds-sm py-ds-xs text-label uppercase text-muted-foreground aria-pressed:bg-foreground aria-pressed:text-background" data-oid="0bf157d397" data-oid-shared="true">
                                 Use global style

@@ -68,7 +68,7 @@ export function ColorsTab({ design, setDesign }: { design: DesignSystem; setDesi
           <ul role="listbox" aria-label="Palettes" className="ds-listbox" data-oid="ae33489a6f">
             {design.palettes.map((p, index) => (
               <li key={p.id} data-index={index} className="flex items-center gap-ds-sm" data-oid="dcb08ade00" data-oid-shared="true">
-                <button type="button" role="option" aria-selected={p.id === editing.id} onClick={() => setEditingId(p.id)} className="ds-listbox-option flex items-center justify-between gap-ds-md" data-oid="964e3cdde2" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:061e0b9db3cb">
+                <button type="button" role="option" aria-selected={p.id === editing.id} onClick={() => setEditingId(p.id)} className="ds-listbox-option flex items-center justify-between gap-ds-md" data-oid="964e3cdde2" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:8042105c79d8">
                   <span className="flex items-center gap-ds-sm" data-oid="6c57877f91" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:span|expression:df14b7e726f4">
                     <span className="flex border border-border" aria-hidden="true" data-oid="8707215c53" data-oid-shared="true">
                       <span className="h-[18px] w-[18px]" style={{ backgroundColor: p.colors.bgMain || BASELINE_COLORS.bgMain }} data-oid="81cf1f5b84" data-oid-shared="true" data-oid-style-dynamic="backgroundColor" />
@@ -100,8 +100,8 @@ export function ColorsTab({ design, setDesign }: { design: DesignSystem; setDesi
           <h3 className="text-label uppercase text-muted-foreground" data-oid="5c7b4425d5">Editing</h3>
           <PalettePreview palette={editing} />
         </div>
-        <div className="flex flex-col gap-ds-lg lg:col-span-3" data-oid="db088e6b4f" data-oid-text-editable="false" data-oid-text-source="element:div|expression:12d4c50fbd07">
-          <div className="flex flex-wrap items-end gap-ds-sm" data-oid="5eff21d6a6" data-oid-text-editable="false" data-oid-text-source="element:div|element:button|expression:4624a74424a5|element:button">
+        <div className="flex flex-col gap-ds-lg lg:col-span-3" data-oid="db088e6b4f" data-oid-text-editable="false" data-oid-text-source="element:div|expression:1755a53dc817">
+          <div className="flex flex-wrap items-end gap-ds-sm" data-oid="5eff21d6a6" data-oid-text-editable="false" data-oid-text-source="element:div|element:button|expression:851bbbc91e98|element:button">
             <div className="ds-field min-w-[220px] flex-1" data-oid="dd06ecba8b">
               <label htmlFor="palette-name" className="ds-field-label" data-oid="3c3f14ff4d">Palette name</label>
               <input id="palette-name" value={editing.name} onChange={(e) => updatePalette(editing.id, (p) => ({ ...p, name: e.target.value }))} className="ds-input" data-oid="a5e0c54a53" />

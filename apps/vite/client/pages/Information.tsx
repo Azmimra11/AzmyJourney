@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { usePublicDoc } from "../content/cmsStore";
 import { experienceDate, splitHeadline, yearRange, yearSpan } from "../content/cmsInsights";
+import { headlineCss } from "../content/headline";
 import { PageShell } from "../components/PageShell";
 import { Media } from "../components/Media";
 import { Reveal } from "../components/Reveal";
@@ -16,7 +17,10 @@ import { gsap, useScrollMotion } from "../lib/scrollMotion";
 export default function Information() {
   const nameRef = useRef<HTMLDivElement>(null);
   const { profile, education, experience, skills, skillGroups } = usePublicDoc();
-  const [firstLine, secondLine] = splitHeadline(profile.headline);
+  // Introduction Heading — its own field; never shared with the Projects page Main Headline.
+  const [firstLine, secondLine] = splitHeadline(profile.introductionHeadline);
+  const introStyle = profile.introductionHeadlineStyle;
+  const introCss = headlineCss(introStyle);
   const portrait = profile.introImage.src ? profile.introImage : profile.photo;
   const span = yearSpan(experience);
   const experienceItems = experience.map((e) => ({ position: e.position, organization: e.organization, date: experienceDate(e), description: e.description }));
@@ -56,15 +60,15 @@ export default function Information() {
           </motion.div>
 
           <div ref={nameRef} className="mt-ds-2xl md:mt-ds-3xl" data-oid="8adb70832a">
-            <h1 id="info-title" className="sr-only" data-oid="54d4cc0381">{profile.headline}</h1>
-            <div aria-hidden="true" className="overflow-hidden" data-oid="d86ff5f079">
+            <h1 id="info-title" className="sr-only" data-oid="54d4cc0381">{profile.introductionHeadline}</h1>
+            <div aria-hidden="true" hidden={!introStyle.visible} className="overflow-hidden" data-oid="d86ff5f079">
               <motion.div variants={maskChild} data-oid="17eb2cab3c">
-                <p data-scroll-x="-1" data-type-role="page-heading" data-design-id="information-name" className="pb-[0.06em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="84018121f4">{firstLine}</p>
+                <p data-scroll-x="-1" data-type-role="page-heading" data-design-id="information-name" className="pb-[0.06em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" style={introCss} data-oid="84018121f4" data-oid-style-dynamic="*">{firstLine}</p>
               </motion.div>
             </div>
-            <div aria-hidden="true" className="overflow-hidden md:pl-[25%]" data-oid="46a92621cc">
+            <div aria-hidden="true" hidden={!introStyle.visible || !secondLine} className="overflow-hidden md:pl-[25%]" data-oid="46a92621cc">
               <motion.div variants={maskChild} data-oid="aee956ba6b">
-                <p data-scroll-x="1" data-type-role="page-heading" data-design-id="information-name" className="pb-[0.08em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" data-oid="fcaa9d3697">{secondLine}</p>
+                <p data-scroll-x="1" data-type-role="page-heading" data-design-id="information-name" className="pb-[0.08em] text-[64px] font-semibold leading-[0.9] tracking-[-0.055em] md:text-[120px] xl:text-[180px]" style={introCss} data-oid="fcaa9d3697" data-oid-style-dynamic="*">{secondLine}</p>
               </motion.div>
             </div>
           </div>

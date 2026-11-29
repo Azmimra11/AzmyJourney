@@ -15,7 +15,7 @@ type Props = { design: DesignSystem; setDesign: (fn: (d: DesignSystem) => Design
 function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="grid grid-cols-1 gap-ds-lg border-t border-foreground pt-ds-md lg:grid-cols-4" data-oid="4a1b26356c" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
-      <div className="flex flex-col gap-ds-sm" data-oid="c76f917713" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:h3|expression:0d1e5edb4d04">
+      <div className="flex flex-col gap-ds-sm" data-oid="c76f917713" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:h3|expression:d80ba5a3b84a">
         <h3 className="text-label uppercase text-muted-foreground" data-oid="91a0851f03" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{title}</h3>
         {note ? <p className="text-caption text-muted-foreground" data-oid="c8c8f8d6cc" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{note}</p> : null}
       </div>

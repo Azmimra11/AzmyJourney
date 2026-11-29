@@ -97,7 +97,7 @@ export function TypographyTab({ design, setDesign }: { design: DesignSystem; set
           <h3 className="text-label uppercase text-muted-foreground" data-oid="ffc2c47757">Fonts</h3>
           <p className="text-caption text-muted-foreground" data-oid="b5cb62327b">Upload OTF, TTF, WOFF or WOFF2 files. Files with the same family name (Regular, Bold, Italic…) are grouped into one family.</p>
         </div>
-        <div className="flex flex-col gap-ds-md lg:col-span-3" data-oid="7ea56f6e4b" data-oid-text-editable="false" data-oid-text-source="element:div|expression:9ec98148b30a|element:div">
+        <div className="flex flex-col gap-ds-md lg:col-span-3" data-oid="7ea56f6e4b" data-oid-text-editable="false" data-oid-text-source="element:div|expression:2a44946c0d9c|element:div">
           <div className="flex flex-wrap items-center gap-ds-sm" data-oid="4122944ae8">
             <input ref={fileRef} type="file" accept={FONT_ACCEPT} multiple className="sr-only" onChange={(e) => void upload(e.target.files)} aria-label="Upload font files" data-oid="9a18b5bda9" />
             <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="ds-button ds-button-primary" data-oid="c7fee120b1" data-oid-text-editable="false">
@@ -163,7 +163,7 @@ export function TypographyTab({ design, setDesign }: { design: DesignSystem; set
             const style = design.roles[role.key]
             const expanded = open === role.key
             return (
-              <li key={role.key} data-index={index} className="border-t border-border" data-oid="95f876837e" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:d527e4576a60">
+              <li key={role.key} data-index={index} className="border-t border-border" data-oid="95f876837e" data-oid-shared="true" data-oid-text-editable="false" data-oid-text-source="element:button|expression:7ac97c4f63c1">
                 <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : role.key)} className="flex w-full items-center justify-between gap-ds-md py-ds-sm text-left" data-oid="c38932f19f" data-oid-shared="true">
                   <span className="flex flex-col" data-oid="c654f33b66" data-oid-shared="true">
                     <span className="text-[16px] font-semibold tracking-[-0.02em]" data-oid="d52f81b923" data-oid-shared="true">{role.label}</span>

@@ -40,8 +40,8 @@ export function ColorField({ label, hint, value, baseline, onChange }: { label: 
     onChange(rgbToHex(...next))
   }
   return (
-    <div className="flex flex-col gap-ds-xs border-t border-border pt-ds-sm" data-oid="1f2fe93a4d" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:70c2c2107ff2">
-      <div className="flex items-baseline justify-between gap-ds-sm" data-oid="550c5e5709" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:label|expression:67be8f840c6f">
+    <div className="flex flex-col gap-ds-xs border-t border-border pt-ds-sm" data-oid="1f2fe93a4d" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:div|element:div|expression:7c243068fee7">
+      <div className="flex items-baseline justify-between gap-ds-sm" data-oid="550c5e5709" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:label|expression:3018a11e1457">
         <label htmlFor={id} className="ds-field-label" data-oid="0488e50fac" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{label}</label>
         {value ? (
           <button type="button" onClick={() => onChange("")} className="flex items-center gap-ds-xs text-caption uppercase text-muted-foreground hover:text-foreground" data-oid="e15815ebb0" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">
@@ -92,7 +92,7 @@ export function NumberInput({ label, value, placeholder, unit, onChange, step = 
   return (
     <div className="ds-field" data-oid="0b62b2a84d" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true" data-oid-callsite-editable="true">
       <label htmlFor={id} className="ds-field-label" data-oid="17d91c06da" data-oid-callsite-deletable="true" data-oid-callsite-editable="true">{label}</label>
-      <div className="flex items-center gap-ds-xs" data-oid="6dcb11ae11" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:input|expression:b379d3c41141">
+      <div className="flex items-center gap-ds-xs" data-oid="6dcb11ae11" data-oid-callsite-deletable="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="element:input|expression:e184453cef2e">
         <input
           id={id}
           type="number"
@@ -190,7 +190,7 @@ export function TypeStyleEditor({ style, design, onChange, sample }: { style: Ty
   const previewFamily = familyValue(style.family || design.defaultFamily, design) || undefined
   const previewSize = Math.min(Number(style.size.desktop) || 28, 72)
   return (
-    <div className="flex flex-col gap-ds-md" data-oid="174c830899" data-oid-component-root="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:3b7c1dcaa523|element:div|element:div|element:div|expression:cb9593f19673">
+    <div className="flex flex-col gap-ds-md" data-oid="174c830899" data-oid-component-root="true" data-oid-callsite-editable="true" data-oid-text-editable="false" data-oid-text-source="expression:7af83f8881ae|element:div|element:div|element:div|expression:216198f97338">
       {sample ? (
         <p
           className="overflow-hidden text-ellipsis whitespace-nowrap border border-dashed border-border px-ds-sm py-ds-sm"

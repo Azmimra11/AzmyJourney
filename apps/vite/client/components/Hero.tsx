@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { gsap, useScrollMotion } from "../lib/scrollMotion";
 import { usePublicDoc } from "../content/cmsStore";
+import { headlineCss } from "../content/headline";
 import { maskChild, riseChild, staggerParent } from "./motion";
 
 export function Hero() {
@@ -10,6 +11,9 @@ export function Hero() {
   const nameRef = useRef<HTMLDivElement>(null);
   const { profile, settings } = usePublicDoc();
   const available = settings.availability.available;
+  // Main Headline — its own field; never shared with the Information heading.
+  const headline = profile.mainHeadline;
+  const headlineStyle = profile.mainHeadlineStyle;
 
   // Scroll-away: the info grid lifts and dims, the name drifts slower (parallax). Fully reversible.
   useScrollMotion(sectionRef, ({ root, intensity }) => {
@@ -67,16 +71,16 @@ export function Hero() {
         animate="visible"
         className="mt-ds-2xl overflow-hidden md:mt-ds-3xl" data-oid="439a1ee64e">
         
+        {headlineStyle.visible ?
         <motion.div variants={maskChild} data-oid="7cc64c15e3">
           <h1
             id="hero-title"
             data-type-role="display"
             data-design-id="hero-name"
-            className="whitespace-nowrap pb-[0.06em] text-[15.2vw] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={{ textAlign: "center", fontSize: "230px" }}>{profile.headline}
-
-
-          </h1>
-        </motion.div>
+            className="pb-[0.06em] font-semibold leading-[0.82] tracking-[-0.06em]" data-oid="259dd539bb" style={headlineCss(headlineStyle, { fontSize: 230, align: "center" })} data-oid-style-dynamic="*">{headline}</h1>
+        </motion.div> :
+        <h1 id="hero-title" className="sr-only" data-oid="50d71c0a74">{headline}</h1>
+        }
       </motion.div>
     </section>);
 

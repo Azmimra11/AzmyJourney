@@ -3,6 +3,8 @@ import type { Profile, SiteSettings } from "../../content/cmsTypes"
 import { profileCompletion } from "../../content/cmsInsights"
 import { MediaField, StudioSection, TextField } from "./StudioFields"
 import { LinesField, PanelHeader, ToggleField } from "./StudioKit"
+import { HeadlineFields } from "./HeadlineFields"
+import type { HeadlineStyle } from "../../content/headline"
 
 export function ProfilePanel() {
   const doc = useDraft()
@@ -11,6 +13,11 @@ export function ProfilePanel() {
   const setAvailability = (patch: Partial<SiteSettings["availability"]>) =>
     cms.set("settings", (s) => ({ ...s, availability: { ...s.availability, ...patch } }))
   const completion = profileCompletion(doc)
+  // Each headline updates only its own style object.
+  const setMainStyle = (patch: Partial<HeadlineStyle>) =>
+    cms.set("profile", (p) => ({ ...p, mainHeadlineStyle: { ...p.mainHeadlineStyle, ...patch } }))
+  const setIntroStyle = (patch: Partial<HeadlineStyle>) =>
+    cms.set("profile", (p) => ({ ...p, introductionHeadlineStyle: { ...p.introductionHeadlineStyle, ...patch } }))
 
   return (
     <div className="flex flex-col gap-ds-xl" data-oid="34b0d24d00" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">
@@ -40,8 +47,30 @@ export function ProfilePanel() {
         </div>
       </StudioSection>
 
-      <StudioSection title="Introduction">
-        <TextField label="Main headline" value={profile.headline} onChange={(headline) => set({ headline })} hint="The large display name on the homepage and Information page. On Information it breaks onto two lines after the first word." />
+      <StudioSection title="Content · Main headline">
+        <HeadlineFields
+          textLabel="Main headline"
+          text={profile.mainHeadline}
+          onText={(mainHeadline) => set({ mainHeadline })}
+          textHint="The large display text on the Projects page (homepage) only. Does not change the Information page."
+          style={profile.mainHeadlineStyle}
+          onStyle={setMainStyle}
+          defaults={{ size: "230", weight: "600", tracking: "-0.06", leading: "0.82", align: "center" }}
+          visibilityHint="Hidden headlines stay available to screen readers."
+        />
+      </StudioSection>
+
+      <StudioSection title="Content · Introduction">
+        <HeadlineFields
+          textLabel="Introduction heading"
+          text={profile.introductionHeadline}
+          onText={(introductionHeadline) => set({ introductionHeadline })}
+          textHint="The large heading on the Information page only. It breaks onto two lines after the first word. Does not change the Projects page."
+          style={profile.introductionHeadlineStyle}
+          onStyle={setIntroStyle}
+          defaults={{ size: "180", weight: "600", tracking: "-0.055", leading: "0.9", align: "left" }}
+          visibilityHint="Hidden headings stay available to screen readers."
+        />
         <TextField label="Introduction paragraph" value={profile.introduction} onChange={(introduction) => set({ introduction })} multiline rows={6} hint="Lights up word by word as visitors scroll the Information page." />
         <TextField label="Additional biography" value={profile.additionalBio} onChange={(additionalBio) => set({ additionalBio })} multiline rows={4} hint="Optional extra paragraph, shown in grey under the biography." />
         <MediaField label="Introduction image (optional — uses the profile photograph when empty)" media={profile.introImage} onChange={(introImage) => set({ introImage })} />

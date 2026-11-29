@@ -27,7 +27,7 @@ function VersionsTab({ design }: { design: DesignSystem }) {
           <h3 className="text-label uppercase text-muted-foreground" data-oid="4d01ad1b57">Saved designs</h3>
           <p className="text-caption text-muted-foreground" data-oid="fc026eb127">Every time you save or publish a changed design, the previous one is kept here (last 8).</p>
         </div>
-        <div className="flex flex-col gap-ds-md lg:col-span-3" data-oid="7c5d7ec3bf" data-oid-text-editable="false" data-oid-text-source="expression:ea1ecb078d0b|element:div">
+        <div className="flex flex-col gap-ds-md lg:col-span-3" data-oid="7c5d7ec3bf" data-oid-text-editable="false" data-oid-text-source="expression:4d834631f3b0|element:div">
           {design.history.length ? (
             <ul className="flex flex-col" data-oid="e769de6ffa">
               {design.history.map((h, index) => (

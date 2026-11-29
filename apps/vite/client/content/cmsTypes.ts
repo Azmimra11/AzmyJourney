@@ -5,6 +5,7 @@
  */
 import type { MediaAsset, Project } from "./projects"
 import type { DesignSystem } from "./designTypes"
+import type { HeadlineStyle } from "./headline"
 
 export type { MediaAsset, Project }
 
@@ -38,8 +39,12 @@ export type Profile = {
   /** Homepage hero paragraph. */
   shortIntro: string
   biography: string
-  /** Large display name used on the homepage hero and Information page. */
-  headline: string
+  /** Main Headline — the large display text on the Projects page (homepage hero) only. */
+  mainHeadline: string
+  mainHeadlineStyle: HeadlineStyle
+  /** Introduction Heading — the large heading on the Information page only. */
+  introductionHeadline: string
+  introductionHeadlineStyle: HeadlineStyle
   introduction: string
   additionalBio: string
   photo: MediaAsset

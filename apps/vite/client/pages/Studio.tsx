@@ -81,13 +81,15 @@ export default function Studio() {
   }, [section])
 
   const save = useCallback(() => {
-    if (cms.saveDraft()) toast.success("Draft saved — the live site is unchanged.")
-    else toast.error("Couldn't save: browser storage is full.")
+    const result = cms.saveDraft()
+    if (result.ok) toast.success("Draft saved — the live site is unchanged.")
+    else toast.error(`Draft not saved: ${result.error}`)
   }, [])
 
   const publish = useCallback(() => {
-    if (cms.publish()) toast.success("Published — the site now shows your changes.")
-    else toast.error("Couldn't publish: browser storage is full.")
+    const result = cms.publish()
+    if (result.ok) toast.success("Published — saved, verified and now live on the site.")
+    else toast.error(`Not published: ${result.error}`)
   }, [])
 
   // Cmd/Ctrl + S saves the draft.
@@ -103,7 +105,7 @@ export default function Studio() {
   }, [save])
 
   const tone = status.dirty || status.unpublished ? "warning" : "success"
-  const statusLabel = status.dirty ? "Unsaved changes" : status.unpublished ? "Draft saved · not live" : "Live · up to date"
+  const statusLabel = status.dirty ? "Unsaved changes (kept on refresh)" : status.unpublished ? "Draft saved · not live" : "Live · up to date"
 
   const navItem = (id: Section, label: string, Icon: typeof LayoutDashboard) => (
     <Link to={id === "dashboard" ? "/studio" : `/studio/${id}`} aria-current={section === id ? "page" : undefined} className={NAV_LINK} data-oid="7d93e389a5" data-oid-component-root="true" data-oid-text-editable="false" data-oid-classname-dynamic="true">

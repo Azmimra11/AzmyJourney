@@ -10,10 +10,15 @@
 import { useSyncExternalStore } from "react"
 import type { CmsDoc, MediaRecord } from "./cmsTypes"
 import { createSeed, normalizeDoc } from "./cmsSeed"
+import { parseCollection } from "./projectSchema"
 import { snapshotOf } from "./designTypes"
 import { collectGarbage, isLibraryRef, libraryId, newMediaId, putFile, setMediaRecords } from "../lib/mediaLibrary"
 
 const STORAGE_KEY = "portfolio.cms.v1"
+/** Unsaved Studio edits, written automatically so a refresh never loses work. */
+const WORKING_KEY = "portfolio.cms.v1.working"
+
+export type CmsResult = { ok: true } | { ok: false; error: string }
 
 type Meta = { draftSavedAt: string | null; publishedAt: string | null }
 type Stored = { draft: CmsDoc; published: CmsDoc; meta: Meta }
@@ -66,6 +71,27 @@ let stored: Stored =
   })()
 let draft: CmsDoc = stored.draft
 let dirty = false
+
+function readWorking(): CmsDoc | null {
+  if (!isBrowser) return null
+  try {
+    const raw = window.localStorage.getItem(WORKING_KEY)
+    return raw ? normalizeDoc((JSON.parse(raw) as { draft?: unknown }).draft) : null
+  } catch {
+    return null
+  }
+}
+
+// Restore unsaved edits from the previous Studio session (Studio window only).
+const isPreviewFrame =
+  isBrowser && window.parent !== window && new URLSearchParams(window.location.search).get("preview") === "draft"
+if (!isPreviewFrame) {
+  const working = readWorking()
+  if (working && JSON.stringify(working) !== JSON.stringify(stored.draft)) {
+    draft = working
+    dirty = true
+  }
+}
 let lastError: string | null = null
 let unpublishedCache = JSON.stringify(stored.draft) !== JSON.stringify(stored.published)
 let status: CmsStatus = buildStatus()
@@ -138,18 +164,79 @@ syncMedia()
 
 /* ─────────────── persistence ─────────────── */
 
+function storageError(err: unknown) {
+  const quota = err instanceof DOMException && (err.name === "QuotaExceededError" || err.code === 22)
+  return quota
+    ? "Browser storage is full — remove unused media or export a backup, then try again."
+    : "Browser storage could not be written or verified — nothing was changed. Try again, or export a backup."
+}
+
+/** Write + read back. Only updates in-memory state when the stored copy is verified. */
 function persist(next: Stored): boolean {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    const serialized = JSON.stringify(next)
+    window.localStorage.setItem(STORAGE_KEY, serialized)
+    if (window.localStorage.getItem(STORAGE_KEY) !== serialized) throw new Error("verify")
     stored = next
     hasStoredContent = true
     lastError = null
     unpublishedCache = JSON.stringify(next.draft) !== JSON.stringify(next.published)
     return true
-  } catch {
-    lastError = "Browser storage is full — remove unused media or export a backup, then try again."
+  } catch (err) {
+    lastError = storageError(err)
     return false
   }
+}
+
+let workingTimer: ReturnType<typeof setTimeout> | null = null
+
+function writeWorkingNow() {
+  if (workingTimer) clearTimeout(workingTimer)
+  workingTimer = null
+  if (!isBrowser || isPreviewMode) return
+  try {
+    if (dirty) window.localStorage.setItem(WORKING_KEY, JSON.stringify({ savedAt: new Date().toISOString(), draft }))
+    else window.localStorage.removeItem(WORKING_KEY)
+  } catch {
+    /* the explicit Save / Publish reports storage problems */
+  }
+}
+
+function scheduleWorking() {
+  if (workingTimer) clearTimeout(workingTimer)
+  workingTimer = setTimeout(writeWorkingNow, 400)
+}
+
+function clearWorking() {
+  if (workingTimer) clearTimeout(workingTimer)
+  workingTimer = null
+  if (!isBrowser) return
+  try {
+    window.localStorage.removeItem(WORKING_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Check the draft can be stored and rendered before it is saved or published. */
+function validate(doc: CmsDoc): { doc: CmsDoc } | { error: string } {
+  let roundTrip: CmsDoc
+  try {
+    roundTrip = JSON.parse(JSON.stringify(doc)) as CmsDoc
+  } catch {
+    return { error: "Some content could not be serialised." }
+  }
+  try {
+    parseCollection(roundTrip.projects)
+  } catch (err) {
+    const issue = (err as { issues?: { path: (string | number)[]; message: string }[] }).issues?.[0]
+    const index = typeof issue?.path[0] === "number" ? issue.path[0] : -1
+    const title = index >= 0 ? doc.projects[index]?.title || `Project ${index + 1}` : "A project"
+    return { error: `“${title}” has an invalid field (${issue?.path.slice(1).join(".") || "unknown"}).` }
+  }
+  const normalized = normalizeDoc(roundTrip)
+  if (normalized.projects.length !== doc.projects.length) return { error: "A project could not be validated." }
+  return { doc: normalized }
 }
 
 if (isBrowser && !isPreviewMode) {
@@ -163,11 +250,9 @@ if (isBrowser && !isPreviewMode) {
     if (!dirty) draft = next.draft
     emit()
   })
-  window.addEventListener("beforeunload", (e) => {
-    if (!dirty) return
-    e.preventDefault()
-    e.returnValue = ""
-  })
+  // Unsaved edits are flushed to the working copy, so leaving Studio never loses them.
+  window.addEventListener("pagehide", writeWorkingNow)
+  window.addEventListener("beforeunload", writeWorkingNow)
 }
 
 /* ─────────────── deep helpers ─────────────── */
@@ -311,34 +396,59 @@ export const cms = {
     draft = { ...draft, [key]: next }
     dirty = true
     emit()
+    scheduleWorking()
   },
   update(recipe: (doc: CmsDoc) => CmsDoc) {
     draft = recipe(draft)
     dirty = true
     emit()
+    scheduleWorking()
   },
-  saveDraft(): boolean {
-    draft = withDesignHistory(draft)
-    const ok = persist({ ...stored, draft, meta: { ...stored.meta, draftSavedAt: new Date().toISOString() } })
-    if (ok) dirty = false
-    emit()
-    return ok
-  },
-  publish(): boolean {
-    const now = new Date().toISOString()
-    draft = withDesignHistory(draft)
-    const ok = persist({ draft, published: structuredClone(draft), meta: { draftSavedAt: now, publishedAt: now } })
+  /** Validate → save the draft → verify. The live site is unchanged. */
+  saveDraft(): CmsResult {
+    const checked = validate(withDesignHistory(draft))
+    if ("error" in checked) {
+      lastError = checked.error
+      emit()
+      return { ok: false, error: checked.error }
+    }
+    const ok = persist({ ...stored, draft: checked.doc, meta: { ...stored.meta, draftSavedAt: new Date().toISOString() } })
     if (ok) {
+      draft = checked.doc
       dirty = false
-      void collectGarbage(referencedMediaIds())
+      clearWorking()
     }
     emit()
-    return ok
+    return ok ? { ok: true } : { ok: false, error: lastError ?? "The draft could not be saved." }
+  },
+  /** Validate → save the draft → verify → publish that saved version → verify. */
+  publish(): CmsResult {
+    const checked = validate(withDesignHistory(draft))
+    if ("error" in checked) {
+      lastError = checked.error
+      emit()
+      return { ok: false, error: checked.error }
+    }
+    const now = new Date().toISOString()
+    const saved = persist({ ...stored, draft: checked.doc, meta: { ...stored.meta, draftSavedAt: now } })
+    if (!saved) {
+      emit()
+      return { ok: false, error: lastError ?? "The draft could not be saved, so nothing was published." }
+    }
+    draft = checked.doc
+    dirty = false
+    clearWorking()
+    const published = persist({ draft: checked.doc, published: structuredClone(checked.doc), meta: { draftSavedAt: now, publishedAt: now } })
+    emit()
+    if (!published) return { ok: false, error: `Draft saved, but publishing failed: ${lastError ?? "unknown error"}` }
+    void collectGarbage(referencedMediaIds())
+    return { ok: true }
   },
   /** Throw away edits made since the last save. */
   discardUnsaved() {
     draft = stored.draft
     dirty = false
+    clearWorking()
     emit()
   },
   /** Load the live site back into the draft (not saved until you save / publish). */
@@ -346,6 +456,7 @@ export const cms = {
     draft = structuredClone(stored.published)
     dirty = true
     emit()
+    scheduleWorking()
   },
   /** Replace the draft with the built-in starter content (not saved until you save / publish). */
   resetToDefaults() {
@@ -353,12 +464,14 @@ export const cms = {
     draft = { ...createSeed(false), media: draft.media, design: draft.design }
     dirty = true
     emit()
+    scheduleWorking()
   },
   importJson(raw: unknown) {
     const source = (raw as { content?: unknown })?.content ?? raw
     draft = normalizeDoc(source)
     dirty = true
     emit()
+    scheduleWorking()
   },
   exportJson() {
     return JSON.stringify({ format: "portfolio-cms", version: 1, exportedAt: new Date().toISOString(), content: draft }, null, 2)
