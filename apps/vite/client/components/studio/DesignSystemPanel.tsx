@@ -112,7 +112,7 @@ export function DesignSystemPanel({ previewOpen, onOpenPreview }: { previewOpen:
       </div>
 
       <p className="border-t border-border pt-ds-sm text-caption text-muted-foreground" data-oid="3e0de71ce4">
-        Saved in this browser together with your other Studio content. Uploaded fonts are stored with your media and load on the published site with the chosen fallback.
+        Saved to IndoWebsite with your other Studio content. Uploaded fonts are copied to hosting when you save or publish, then load on the live site with the chosen fallback.
       </p>
     </div>
   )

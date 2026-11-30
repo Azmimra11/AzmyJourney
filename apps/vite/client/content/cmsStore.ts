@@ -12,7 +12,8 @@ import type { CmsDoc, MediaRecord } from "./cmsTypes"
 import { createSeed, normalizeDoc } from "./cmsSeed"
 import { parseCollection } from "./projectSchema"
 import { snapshotOf } from "./designTypes"
-import { collectGarbage, isLibraryRef, libraryId, newMediaId, putFile, setMediaRecords } from "../lib/mediaLibrary"
+import { collectGarbage, getFile, isLibraryRef, libraryId, newMediaId, putFile, setMediaRecords } from "../lib/mediaLibrary"
+import { cmsApi } from "./cmsApi"
 
 const STORAGE_KEY = "portfolio.cms.v1"
 /** Unsaved Studio edits, written automatically so a refresh never loses work. */
@@ -32,6 +33,10 @@ export type CmsStatus = {
   draftSavedAt: string | null
   publishedAt: string | null
   error: string | null
+  connection: "checking" | "connected" | "offline"
+  authenticated: boolean
+  setupRequired: boolean
+  hasRemotePublished: boolean
 }
 
 type Bridge = { getDraft: () => CmsDoc; subscribe: (listener: () => void) => () => void }
@@ -71,6 +76,11 @@ let stored: Stored =
   })()
 let draft: CmsDoc = stored.draft
 let dirty = false
+let draftRevision = 0
+let connection: CmsStatus["connection"] = isBrowser ? "checking" : "offline"
+let authenticated = false
+let setupRequired = false
+let hasRemotePublished = false
 
 function readWorking(): CmsDoc | null {
   if (!isBrowser) return null
@@ -112,6 +122,10 @@ function buildStatus(): CmsStatus {
     draftSavedAt: stored.meta.draftSavedAt,
     publishedAt: stored.meta.publishedAt,
     error: lastError,
+    connection,
+    authenticated,
+    setupRequired,
+    hasRemotePublished,
   }
 }
 
@@ -133,6 +147,81 @@ function emit() {
       listeners.delete(l)
     }
   })
+}
+
+async function loadRemoteState() {
+  if (!isBrowser || isPreviewMode) return
+  try {
+    const remoteStatus = await cmsApi.status()
+    connection = "connected"
+    authenticated = remoteStatus.authenticated
+    setupRequired = remoteStatus.setupRequired
+    hasRemotePublished = remoteStatus.hasPublished
+    if (authenticated) {
+      const remote = await cmsApi.draft()
+      if (remote.draft) {
+        const remoteDraft = normalizeDoc(remote.draft)
+        const published = remote.published ? normalizeDoc(remote.published) : structuredClone(remoteDraft)
+        stored = { draft: remoteDraft, published, meta: { draftSavedAt: remote.draftSavedAt, publishedAt: remote.publishedAt } }
+        hasStoredContent = true
+        // A first remote draft has no live counterpart yet, so it must remain
+        // publishable even when its content is identical to the draft.
+        unpublishedCache = !remoteStatus.hasPublished || JSON.stringify(stored.draft) !== JSON.stringify(stored.published)
+        if (!dirty) draft = remoteDraft
+      } else if (!remoteStatus.hasPublished && hasStoredContent) {
+        // Preserve the existing browser content as the initial migration source.
+        // Do not report an old browser-only publish date as a hosting publish.
+        stored = { ...stored, meta: { ...stored.meta, publishedAt: null } }
+        unpublishedCache = true
+      }
+    } else {
+      const remote = await cmsApi.published()
+      if (remote.content) {
+        const published = normalizeDoc(remote.content)
+        stored = { draft: published, published, meta: { draftSavedAt: remote.publishedAt, publishedAt: remote.publishedAt } }
+        hasStoredContent = true
+        unpublishedCache = false
+        if (!dirty) draft = published
+      }
+    }
+    lastError = null
+  } catch (err) {
+    connection = "offline"
+    lastError = err instanceof Error ? err.message : "The IndoWebsite CMS is unavailable."
+  }
+  emit()
+}
+
+if (isBrowser && !isPreviewMode) void loadRemoteState()
+
+async function refreshPublishedDoc() {
+  if (!isBrowser || isPreviewMode || authenticated || document.visibilityState !== "visible") return
+  if (connection !== "connected") {
+    await loadRemoteState()
+    return
+  }
+  try {
+    const remote = await cmsApi.published()
+    if (!remote.content) return
+    const published = normalizeDoc(remote.content)
+    if (remote.publishedAt === stored.meta.publishedAt && JSON.stringify(published) === JSON.stringify(stored.published)) return
+    stored = { draft: published, published, meta: { draftSavedAt: remote.publishedAt, publishedAt: remote.publishedAt } }
+    hasStoredContent = true
+    hasRemotePublished = true
+    unpublishedCache = false
+    if (!dirty) draft = published
+    lastError = null
+    emit()
+  } catch (err) {
+    connection = "offline"
+    lastError = err instanceof Error ? err.message : "The IndoWebsite CMS is unavailable."
+    emit()
+  }
+}
+
+if (isBrowser && !isPreviewMode) {
+  window.setInterval(() => void refreshPublishedDoc(), 15000)
+  window.addEventListener("focus", () => void refreshPublishedDoc())
 }
 
 function subscribe(listener: () => void) {
@@ -366,6 +455,69 @@ function withDesignHistory(doc: CmsDoc): CmsDoc {
   return { ...doc, design: { ...doc.design, history } }
 }
 
+function remoteUnavailable(): string | null {
+  if (connection !== "connected") return "The IndoWebsite CMS is not connected yet. Your changes were not published."
+  if (!authenticated) return "Sign in to Studio before saving or publishing."
+  return null
+}
+
+async function prepareRemoteDoc(doc: CmsDoc): Promise<CmsDoc> {
+  const uploaded = new Map<string, string>()
+  const media: MediaRecord[] = []
+  for (const record of doc.media) {
+    if (record.src && !isLibraryRef(record.src)) {
+      media.push(record)
+      continue
+    }
+    const blob = await getFile(record.id)
+    if (!blob) throw new Error(`The file “${record.name}” is missing from this browser. Re-add it in Studio before publishing.`)
+    const remote = await cmsApi.upload(record.id, blob, record.name)
+    uploaded.set(record.id, remote.src)
+    media.push({ ...record, src: remote.src })
+  }
+  const fonts: CmsDoc["design"]["fonts"] = []
+  for (const font of doc.design.fonts) {
+    if (!isLibraryRef(font.file)) {
+      fonts.push(font)
+      continue
+    }
+    const id = libraryId(font.file)
+    let src = uploaded.get(id)
+    if (!src) {
+      const blob = await getFile(id)
+      if (!blob) throw new Error(`The font “${font.fileName}” is missing from this browser. Re-add it in Studio before publishing.`)
+      const remote = await cmsApi.upload(id, blob, font.fileName)
+      src = remote.src
+      uploaded.set(id, src)
+    }
+    fonts.push({ ...font, file: src })
+  }
+  return { ...doc, media, design: { ...doc.design, fonts } }
+}
+
+function acceptRemoteDoc(next: Stored, savedRevision: number) {
+  stored = next
+  if (draftRevision === savedRevision) {
+    draft = next.draft
+    dirty = false
+    clearWorking()
+  } else {
+    dirty = true
+    scheduleWorking()
+  }
+  hasStoredContent = true
+  unpublishedCache = JSON.stringify(next.draft) !== JSON.stringify(next.published)
+  try {
+    const serialized = JSON.stringify(next)
+    window.localStorage.setItem(STORAGE_KEY, serialized)
+    if (draftRevision === savedRevision) window.localStorage.removeItem(WORKING_KEY)
+    else writeWorkingNow()
+  } catch {
+    // The server is authoritative; localStorage is only a convenience cache.
+  }
+  lastError = null
+}
+
 /* ─────────────── hooks ─────────────── */
 
 /** Content for public pages: the published site (or the draft inside Studio's preview). */
@@ -394,59 +546,110 @@ export const cms = {
   set<K extends keyof CmsDoc>(key: K, value: Updater<CmsDoc[K]>) {
     const next = typeof value === "function" ? (value as (prev: CmsDoc[K]) => CmsDoc[K])(draft[key]) : value
     draft = { ...draft, [key]: next }
+    draftRevision++
     dirty = true
     emit()
     scheduleWorking()
   },
   update(recipe: (doc: CmsDoc) => CmsDoc) {
     draft = recipe(draft)
+    draftRevision++
     dirty = true
     emit()
     scheduleWorking()
   },
   /** Validate → save the draft → verify. The live site is unchanged. */
-  saveDraft(): CmsResult {
+  async saveDraft(): Promise<CmsResult> {
+    const unavailable = remoteUnavailable()
+    if (unavailable) return { ok: false, error: unavailable }
+    const savedRevision = draftRevision
     const checked = validate(withDesignHistory(draft))
     if ("error" in checked) {
       lastError = checked.error
       emit()
       return { ok: false, error: checked.error }
     }
-    const ok = persist({ ...stored, draft: checked.doc, meta: { ...stored.meta, draftSavedAt: new Date().toISOString() } })
-    if (ok) {
-      draft = checked.doc
-      dirty = false
-      clearWorking()
+    try {
+      const content = await prepareRemoteDoc(checked.doc)
+      const saved = await cmsApi.save(content)
+      const next = { ...stored, draft: content, meta: { ...stored.meta, draftSavedAt: saved.savedAt } }
+      acceptRemoteDoc(next, savedRevision)
+      emit()
+      return { ok: true }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "The draft could not be saved to IndoWebsite."
+      emit()
+      return { ok: false, error: lastError }
     }
-    emit()
-    return ok ? { ok: true } : { ok: false, error: lastError ?? "The draft could not be saved." }
   },
   /** Validate → save the draft → verify → publish that saved version → verify. */
-  publish(): CmsResult {
+  async publish(): Promise<CmsResult> {
+    const unavailable = remoteUnavailable()
+    if (unavailable) return { ok: false, error: unavailable }
+    const savedRevision = draftRevision
     const checked = validate(withDesignHistory(draft))
     if ("error" in checked) {
       lastError = checked.error
       emit()
       return { ok: false, error: checked.error }
     }
-    const now = new Date().toISOString()
-    const saved = persist({ ...stored, draft: checked.doc, meta: { ...stored.meta, draftSavedAt: now } })
-    if (!saved) {
+    try {
+      const content = await prepareRemoteDoc(checked.doc)
+      const result = await cmsApi.publish(content)
+      acceptRemoteDoc({
+        draft: content,
+        published: structuredClone(content),
+        meta: { draftSavedAt: result.savedAt, publishedAt: result.publishedAt },
+      }, savedRevision)
+      hasRemotePublished = true
+      void collectGarbage(referencedMediaIds())
       emit()
-      return { ok: false, error: lastError ?? "The draft could not be saved, so nothing was published." }
+      return { ok: true }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "The site could not be published to IndoWebsite."
+      emit()
+      return { ok: false, error: lastError }
     }
-    draft = checked.doc
-    dirty = false
-    clearWorking()
-    const published = persist({ draft: checked.doc, published: structuredClone(checked.doc), meta: { draftSavedAt: now, publishedAt: now } })
+  },
+  async login(password: string): Promise<CmsResult> {
+    try {
+      await cmsApi.login(password)
+      authenticated = true
+      await loadRemoteState()
+      return { ok: true }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "Could not sign in to Studio."
+      emit()
+      return { ok: false, error: lastError }
+    }
+  },
+  async setup(setupKey: string, password: string): Promise<CmsResult> {
+    try {
+      await cmsApi.setup(setupKey, password)
+      authenticated = true
+      setupRequired = false
+      await loadRemoteState()
+      return { ok: true }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "Studio setup could not be completed."
+      emit()
+      return { ok: false, error: lastError }
+    }
+  },
+  async logout(): Promise<void> {
+    try {
+      await cmsApi.logout()
+    } catch {
+      // A failed logout still closes the local Studio view.
+    }
+    authenticated = false
     emit()
-    if (!published) return { ok: false, error: `Draft saved, but publishing failed: ${lastError ?? "unknown error"}` }
-    void collectGarbage(referencedMediaIds())
-    return { ok: true }
+    await loadRemoteState()
   },
   /** Throw away edits made since the last save. */
   discardUnsaved() {
     draft = stored.draft
+    draftRevision++
     dirty = false
     clearWorking()
     emit()
@@ -454,6 +657,7 @@ export const cms = {
   /** Load the live site back into the draft (not saved until you save / publish). */
   revertToPublished() {
     draft = structuredClone(stored.published)
+    draftRevision++
     dirty = true
     emit()
     scheduleWorking()
@@ -462,6 +666,7 @@ export const cms = {
   resetToDefaults() {
     // Content reset only — the Design System has its own reset.
     draft = { ...createSeed(false), media: draft.media, design: draft.design }
+    draftRevision++
     dirty = true
     emit()
     scheduleWorking()
@@ -469,6 +674,7 @@ export const cms = {
   importJson(raw: unknown) {
     const source = (raw as { content?: unknown })?.content ?? raw
     draft = normalizeDoc(source)
+    draftRevision++
     dirty = true
     emit()
     scheduleWorking()

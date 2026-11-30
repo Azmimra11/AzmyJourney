@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import type { FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import {
   ArrowUpRight,
@@ -73,6 +74,10 @@ export default function Studio() {
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewPath, setPreviewPath] = useState(DEFAULT_PREVIEW[section])
   const [mobileNav, setMobileNav] = useState(false)
+  const [accessBusy, setAccessBusy] = useState(false)
+  const [cmsBusy, setCmsBusy] = useState(false)
+  const [accessPassword, setAccessPassword] = useState("")
+  const [accessSetupKey, setAccessSetupKey] = useState("")
 
   useEffect(() => {
     setPreviewPath(DEFAULT_PREVIEW[section])
@@ -80,17 +85,29 @@ export default function Studio() {
     window.scrollTo(0, 0)
   }, [section])
 
-  const save = useCallback(() => {
-    const result = cms.saveDraft()
-    if (result.ok) toast.success("Draft saved — the live site is unchanged.")
-    else toast.error(`Draft not saved: ${result.error}`)
-  }, [])
+  const save = useCallback(async () => {
+    if (cmsBusy) return
+    setCmsBusy(true)
+    try {
+      const result = await cms.saveDraft()
+      if (result.ok) toast.success("Draft saved on IndoWebsite — the live site is unchanged.")
+      else toast.error(`Draft not saved: ${result.error}`)
+    } finally {
+      setCmsBusy(false)
+    }
+  }, [cmsBusy])
 
-  const publish = useCallback(() => {
-    const result = cms.publish()
-    if (result.ok) toast.success("Published — saved, verified and now live on the site.")
-    else toast.error(`Not published: ${result.error}`)
-  }, [])
+  const publish = useCallback(async () => {
+    if (cmsBusy) return
+    setCmsBusy(true)
+    try {
+      const result = await cms.publish()
+      if (result.ok) toast.success("Published — saved on IndoWebsite and now live for every visitor.")
+      else toast.error(`Not published: ${result.error}`)
+    } finally {
+      setCmsBusy(false)
+    }
+  }, [cmsBusy])
 
   // Cmd/Ctrl + S saves the draft.
   useEffect(() => {
@@ -104,8 +121,66 @@ export default function Studio() {
     return () => window.removeEventListener("keydown", onKey)
   }, [save])
 
+  const submitAccess = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setAccessBusy(true)
+    const result = status.setupRequired
+      ? await cms.setup(accessSetupKey, accessPassword)
+      : await cms.login(accessPassword)
+    setAccessBusy(false)
+    setAccessPassword("")
+    if (result.ok) {
+      setAccessSetupKey("")
+      toast.success(status.setupRequired ? "Studio is ready. Your first Publish will connect this browser's content to IndoWebsite." : "Signed in to Studio.")
+    } else toast.error(result.error)
+  }
+
+  if (status.connection === "checking") {
+    return <main className="grid min-h-screen place-items-center bg-background p-ds-md"><p className="text-caption uppercase text-muted-foreground">Connecting to IndoWebsite…</p></main>
+  }
+
+  if (status.connection === "offline") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background p-ds-md">
+        <section className="w-full max-w-[440px] border border-border bg-background p-ds-xl">
+          <p className="text-caption uppercase text-muted-foreground">AZMI Studio</p>
+          <h1 className="mt-ds-sm text-[36px] font-semibold leading-none tracking-[-0.04em]">Hosting CMS is offline</h1>
+          <p className="mt-ds-md text-[15px] text-muted-foreground">The shared IndoWebsite connection is not ready, so Save and Publish are disabled. Your existing browser content remains available in this browser.</p>
+          <p className="mt-ds-md text-[13px] text-destructive">{status.error}</p>
+        </section>
+      </main>
+    )
+  }
+
+  if (!status.authenticated) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background p-ds-md">
+        <section className="w-full max-w-[440px] border border-border bg-background p-ds-xl">
+          <p className="text-caption uppercase text-muted-foreground">AZMI Studio · IndoWebsite</p>
+          <h1 className="mt-ds-sm text-[36px] font-semibold leading-none tracking-[-0.04em]">{status.setupRequired ? "Set up Studio" : "Sign in to Studio"}</h1>
+          <p className="mt-ds-md text-[15px] text-muted-foreground">Only the signed-in site owner can save drafts, upload media, or publish changes.</p>
+          <form onSubmit={(event) => { void submitAccess(event) }} className="mt-ds-xl flex flex-col gap-ds-md">
+            {status.setupRequired ? (
+              <label className="flex flex-col gap-ds-xs text-label uppercase">
+                Private setup key
+                <input required autoComplete="off" value={accessSetupKey} onChange={(event) => setAccessSetupKey(event.target.value)} className="border border-border bg-background px-ds-sm py-ds-sm text-[15px] normal-case" />
+                <span className="text-caption normal-case text-muted-foreground">Read it from the private cms-config.php file on your hosting account. Never paste it into chat.</span>
+              </label>
+            ) : null}
+            <label className="flex flex-col gap-ds-xs text-label uppercase">
+              {status.setupRequired ? "Create Studio password" : "Studio password"}
+              <input required minLength={status.setupRequired ? 14 : undefined} type="password" autoComplete={status.setupRequired ? "new-password" : "current-password"} value={accessPassword} onChange={(event) => setAccessPassword(event.target.value)} className="border border-border bg-background px-ds-sm py-ds-sm text-[15px] normal-case" />
+            </label>
+            <button type="submit" disabled={accessBusy} className="ds-button ds-button-primary disabled:opacity-50">{accessBusy ? "Connecting…" : status.setupRequired ? "Set up secure Studio" : "Sign in"}</button>
+          </form>
+          {status.error ? <p className="mt-ds-md text-[13px] text-destructive">{status.error}</p> : null}
+        </section>
+      </main>
+    )
+  }
+
   const tone = status.dirty || status.unpublished ? "warning" : "success"
-  const statusLabel = status.dirty ? "Unsaved changes (kept on refresh)" : status.unpublished ? "Draft saved · not live" : "Live · up to date"
+  const statusLabel = status.dirty ? "Unsaved changes (kept on refresh)" : status.unpublished ? "Draft saved · not live" : "Connected · live site up to date"
 
   const navItem = (id: Section, label: string, Icon: typeof LayoutDashboard) => (
     <Link to={id === "dashboard" ? "/studio" : `/studio/${id}`} aria-current={section === id ? "page" : undefined} className={NAV_LINK} data-oid="7d93e389a5" data-oid-component-root="true" data-oid-text-editable="false" data-oid-classname-dynamic="true">
@@ -137,7 +212,7 @@ export default function Studio() {
       case "design":
         return <DesignSystemPanel previewOpen={previewOpen} onOpenPreview={() => setPreviewOpen(true)} />
       default:
-        return <DashboardPanel onSave={save} onPublish={publish} />
+        return <DashboardPanel onSave={save} onPublish={publish} busy={cmsBusy} />
     }
   })()
 
@@ -176,6 +251,7 @@ export default function Studio() {
         </nav>
         <div className="flex flex-col gap-ds-sm border-t border-border px-ds-md py-ds-md" data-oid="b3a923fbca">
           <p className="text-caption text-muted-foreground" data-oid="1f3197b3db" data-oid-text-editable="false" data-oid-text-source="text|expression:f8263b272294">Last published {formatDateTime(status.publishedAt)}</p>
+          <button type="button" onClick={() => { void cms.logout() }} className="w-fit text-label uppercase text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Log out</button>
           <Link to="/" className="inline-flex items-center gap-ds-xs text-label uppercase underline-offset-4 hover:underline" data-oid="6b14643771">
             Exit to site
             <ArrowUpRight className="h-[12px] w-[12px]" aria-hidden="true" data-oid="e44b3bfe77" />
@@ -213,11 +289,11 @@ export default function Studio() {
                 Discard
               </button>
             ) : null}
-            <button type="button" disabled={!status.dirty} onClick={save} className="ds-button ds-button-secondary disabled:opacity-40" title="Save draft (Ctrl/⌘ + S)" data-oid="d141eb4e64">
-              Save draft
+            <button type="button" disabled={!status.dirty || cmsBusy} onClick={save} className="ds-button ds-button-secondary disabled:opacity-40" title="Save draft (Ctrl/⌘ + S)" data-oid="d141eb4e64">
+              {cmsBusy ? "Saving…" : "Save draft"}
             </button>
-            <button type="button" disabled={!status.dirty && !status.unpublished} onClick={publish} className="ds-button ds-button-primary disabled:opacity-40" data-oid="a50951b847">
-              Publish changes
+            <button type="button" disabled={(!status.dirty && !status.unpublished) || cmsBusy} onClick={publish} className="ds-button ds-button-primary disabled:opacity-40" data-oid="a50951b847">
+              {cmsBusy ? "Publishing…" : "Publish changes"}
             </button>
           </div>
         </header>

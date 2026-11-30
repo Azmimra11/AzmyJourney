@@ -99,7 +99,7 @@ export type MediaRecord = {
   type: "image" | "video"
   mime: string
   size: number
-  /** Path or URL for linked assets; empty when the file is stored in this browser. */
+  /** Hosting path or URL after sync; empty while a new file is only in this browser. */
   src: string
   ratio: string
   folder: MediaFolder

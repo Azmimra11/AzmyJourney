@@ -78,7 +78,7 @@ export function SettingsPanel() {
           value={settings.seo.ogImage}
           onChange={(ogImage) => setSeo({ ogImage })}
           folder="Other"
-          hint="1200×630px works best. Social networks can only read hosted images, so use a public path or full URL here. A file uploaded only to this browser won't appear in link previews. Uses the profile photograph when empty."
+          hint="1200×630px works best. Save or publish an uploaded image to copy it to IndoWebsite so link previews can load it. Uses the profile photograph when empty."
         />
         <div className="flex flex-col gap-ds-xs" data-oid="f491e5085a">
           <p className="ds-field-label" data-oid="1106886c47">Share preview</p>
@@ -97,7 +97,7 @@ export function SettingsPanel() {
 
       <StudioSection
         title="Data & backup"
-        aside={<p className="text-caption text-muted-foreground" data-oid="725af8a798" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">Content is saved in this browser (text in local storage, media files in IndexedDB). Export a backup to move it to another browser or device.</p>}
+        aside={<p className="text-caption text-muted-foreground" data-oid="725af8a798" data-oid-component-root="true" data-oid-callsite-deletable="true" data-oid-callsite-single="true">Save draft stores content and media on IndoWebsite. Publish makes that version live for every visitor. Export a JSON backup before making major changes.</p>}
       >
         <div className="flex flex-wrap gap-ds-sm" data-oid="112570e79d">
           <button type="button" onClick={exportJson} className="ds-button ds-button-secondary" data-oid="b0953c0825">

@@ -95,7 +95,7 @@ export function TypographyTab({ design, setDesign }: { design: DesignSystem; set
       <section className="grid grid-cols-1 gap-ds-lg border-t border-foreground pt-ds-md lg:grid-cols-4" data-oid="8c9ef7e3fe">
         <div className="flex flex-col gap-ds-sm" data-oid="0fa4d55851">
           <h3 className="text-label uppercase text-muted-foreground" data-oid="ffc2c47757">Fonts</h3>
-          <p className="text-caption text-muted-foreground" data-oid="b5cb62327b">Upload OTF, TTF, WOFF or WOFF2 files. Files with the same family name (Regular, Bold, Italic…) are grouped into one family.</p>
+          <p className="text-caption text-muted-foreground" data-oid="b5cb62327b">Upload OTF, TTF, WOFF or WOFF2 files. Save or publish to copy them to IndoWebsite. Files with the same family name (Regular, Bold, Italic…) are grouped into one family.</p>
         </div>
         <div className="flex flex-col gap-ds-md lg:col-span-3" data-oid="7ea56f6e4b" data-oid-text-editable="false" data-oid-text-source="element:div|expression:2a44946c0d9c|element:div">
           <div className="flex flex-wrap items-center gap-ds-sm" data-oid="4122944ae8">

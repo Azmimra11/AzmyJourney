@@ -5,7 +5,7 @@ import { formatDateTime, profileCompletion } from "../../content/cmsInsights"
 import { projectCategories } from "../../content/projects"
 import { PanelHeader, StatusDot } from "./StudioKit"
 
-export function DashboardPanel({ onPublish, onSave }: { onPublish: () => void; onSave: () => void }) {
+export function DashboardPanel({ onPublish, onSave, busy = false }: { onPublish: () => void; onSave: () => void; busy?: boolean }) {
   const draft = useDraft()
   const live = usePublicDoc()
   const status = useCmsStatus()
@@ -63,11 +63,11 @@ export function DashboardPanel({ onPublish, onSave }: { onPublish: () => void; o
           </p>
           <p className="text-caption text-muted-foreground" data-oid="2a7a9ce0a2">{publishing.detail}</p>
           <div className="mt-auto flex flex-wrap gap-ds-xs pt-ds-sm" data-oid="97775ced6a">
-            <button type="button" disabled={!status.dirty} onClick={onSave} className="ds-button ds-button-secondary disabled:opacity-40" data-oid="7cdf466119">
-              Save draft
+            <button type="button" disabled={!status.dirty || busy} onClick={onSave} className="ds-button ds-button-secondary disabled:opacity-40" data-oid="7cdf466119">
+              {busy ? "Saving…" : "Save draft"}
             </button>
-            <button type="button" disabled={!status.dirty && !status.unpublished} onClick={onPublish} className="ds-button ds-button-primary disabled:opacity-40" data-oid="c042861313">
-              Publish changes
+            <button type="button" disabled={(!status.dirty && !status.unpublished) || busy} onClick={onPublish} className="ds-button ds-button-primary disabled:opacity-40" data-oid="c042861313">
+              {busy ? "Publishing…" : "Publish changes"}
             </button>
           </div>
         </div>

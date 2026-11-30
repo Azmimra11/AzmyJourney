@@ -15,9 +15,11 @@ async function registerFont(font: FontRecord) {
   const key = `${font.id}|${font.family}|${font.weight}|${font.style}`
   if (registered.has(key) || typeof FontFace === "undefined") return
   try {
-    const blob = await getFile(libraryId(font.file))
-    if (!blob) return
-    const face = new FontFace(font.family, await blob.arrayBuffer(), {
+    const bytes = font.file.startsWith("media:")
+      ? await getFile(libraryId(font.file)).then((blob) => blob?.arrayBuffer())
+      : await fetch(font.file, { credentials: "same-origin" }).then((response) => response.ok ? response.arrayBuffer() : undefined)
+    if (!bytes) return
+    const face = new FontFace(font.family, bytes, {
       weight: font.weight || "400",
       style: font.style || "normal",
       display: "swap",
