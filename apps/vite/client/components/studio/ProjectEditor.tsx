@@ -147,7 +147,7 @@ export function ProjectEditor({ project }: { project: Project }) {
       <StudioSection title="Links">
         <div className="grid grid-cols-1 gap-ds-md md:grid-cols-2" data-oid="a45aecdf75">
           <TextField label="Live project URL" placeholder="https://…" value={project.externalUrl ?? ""} onChange={(v) => set({ externalUrl: v || undefined })} />
-          <TextField label="Film / video URL" placeholder="https://vimeo.com/…" value={project.videoUrl ?? ""} onChange={(v) => set({ videoUrl: v || undefined })} />
+          <TextField label="Film / video URL" placeholder="https://youtube.com/watch?v=…" hint="YouTube links show a video player on the project page." value={project.videoUrl ?? ""} onChange={(v) => set({ videoUrl: v || undefined })} />
         </div>
       </StudioSection>
 

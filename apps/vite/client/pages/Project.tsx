@@ -14,6 +14,24 @@ import { maskChild, riseChild, staggerParent } from "../components/motion"
 import { gsap, SCRUB, useScrollMotion } from "../lib/scrollMotion"
 import NotFound from "./NotFound"
 
+function getYouTubeEmbedUrl(value?: string) {
+  if (!value) return undefined
+  try {
+    const url = new URL(value)
+    const host = url.hostname.toLowerCase().replace(/^www\./, "")
+    let id: string | undefined
+    if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0]
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      const parts = url.pathname.split("/").filter(Boolean)
+      if (url.pathname === "/watch") id = url.searchParams.get("v") ?? undefined
+      else if (["embed", "shorts", "live"].includes(parts[0] ?? "")) id = parts[1]
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export default function Project() {
   const { slug } = useParams()
   const visibleProjects = useVisibleProjects()
@@ -57,6 +75,7 @@ export default function Project() {
   const prevNum = num((index - 1 + total) % total)
   const nextNum = num((index + 1) % total)
   const roles = project.roles ?? []
+  const videoEmbedUrl = getYouTubeEmbedUrl(project.videoUrl)
   const hasCredits = project.credits.length > 0 || Boolean(project.externalUrl) || Boolean(project.videoUrl)
 
   return (
@@ -172,6 +191,21 @@ export default function Project() {
         </section>
 
         <div className="pt-ds-2xl md:pt-ds-3xl" data-oid="a1c47eb646">
+          {videoEmbedUrl ? (
+            <section aria-label="Project film" className="px-ds-md pb-ds-2xl md:px-[20px] md:pb-ds-3xl">
+              <h2 className="mb-ds-sm text-label uppercase text-muted-foreground">Film</h2>
+              <div className="aspect-video w-full overflow-hidden bg-muted">
+                <iframe
+                  src={videoEmbedUrl}
+                  title={`${project.title} film`}
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+            </section>
+          ) : null}
           <GalleryBlocks blocks={project.gallery} />
         </div>
 
